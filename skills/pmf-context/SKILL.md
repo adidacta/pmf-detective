@@ -16,7 +16,7 @@ PMF Detective keeps a founder's market assumptions on one map and helps them tes
 
 Look for `pmf/map.json`.
 
-**No map.** The founder is starting. Offer `/plan-pmf` in one line, or simply begin the `plan-pmf-mode` flow if they have already described an idea.
+**No map.** The founder is starting. Offer `/plan-pmf` in one line, or simply begin the `plan-pmf` flow if they have already described an idea.
 
 **A map exists.** Read it and say where it stands in three lines or fewer:
 - how many ICPs are live and which is chosen
@@ -29,7 +29,7 @@ Then offer the next step for the furthest branch, not a menu.
 
 | The founder wants to | Skill |
 |---|---|
-| Start, or continue the guided flow | `plan-pmf-mode` |
+| Start, or continue the guided flow | `plan-pmf` |
 | See, rebuild or restore the map; pasted "Update my PMF map" | `pmf-map` |
 | Add, change or rule out who it is for | `icp-builder` |
 | Find evidence, challenge an assumption | `assumption-research` |

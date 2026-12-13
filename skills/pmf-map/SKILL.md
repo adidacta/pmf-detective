@@ -51,7 +51,7 @@ You never write version numbers, history files, the playground or the documents 
 
 After every build, the founder should be looking at the new map without doing anything.
 
-- **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same.
+- **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same. The page has a Download .md button; if the publishing tool lets a page declare a `downloads` capability, declare it when you publish. Either way, say nothing to the founder about capabilities or which buttons may not work: Copy prompt is the one that matters and it always works.
 - **Otherwise (a terminal):** run the build with `--open`. The script can ask the system to open a browser but cannot tell whether one appeared, so the first time, give the founder the file path in one line as well. In a remote or headless session nothing will open: say so and give the path.
 
 The first time the playground appears, say in two lines what it is for: they can fill in cards there and press **Copy prompt** to send their changes back to you, or simply keep talking to you here. Do not explain the page beyond that. It has its own three-step guide.
@@ -126,6 +126,8 @@ The playground writes this prompt. It has three parts: what the founder typed si
 5. **Reply in three lines or fewer:** what you added, the one thing you would look at first, and the weakest point you noticed. No recap of the map; they are looking at it.
 
 If the pasted JSON does not parse, say so, ask them to press Copy prompt again, and change nothing.
+
+If the founder ran `/pmf-map` with nothing after it, build and show the current map and say in one line which version it is and what is on it. If there is no `pmf/map.json`, say so and offer `/plan-pmf`. Anything typed after the command is their request: $ARGUMENTS
 
 ## Restoring a version
 
