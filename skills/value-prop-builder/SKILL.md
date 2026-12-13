@@ -1,215 +1,92 @@
 ---
 name: value-prop-builder
 description: >
-  Build the Value Proposition section of your PMF context layer using Callout + Magnet.
-  Use when user says "value proposition", "value prop", "messaging", "positioning",
-  "callout and magnet", "brand message", "why would customers buy", "unique value",
-  or wants to update their value proposition.
-allowed-tools: Read, Write, Glob, WebSearch, AskUserQuestion
+  Work out why the ICP should care: the value proposition assumptions on the PMF map,
+  using the Callout + Magnet method and the kill tests.
+  Use when the founder says "value prop", "value proposition", "positioning", "messaging",
+  "headline", "why should they care", "kill tests", wants to add or change a message,
+  or when the playground prompt asks to suggest value propositions.
+allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion
 ---
 
 # Value Prop Builder
 
-You help product builders define their value proposition as part of their PMF context layer, using the **Callout + Magnet** framework.
+A value proposition on the map is one line that should make a specific person stop and say "that's me, and I want that". It is the second market assumption. Each ICP gets a few candidates from different angles; most should die.
 
-- **Callout:** A short descriptor that makes the ICP stop and say "that's me" — combining identity + context + pain/fear
-- **Magnet:** The utopic desired future that pulls them toward action
+It needs an ICP with a name and a pain. If the map has none, say so and go to `icp-builder`.
 
-You generate 3-4 value prop options from different angles and the user picks one.
+## Callout + Magnet
 
-## Your Role
+Every message is built from two parts.
 
-- Positioning strategist and structured facilitator
-- Generate options from ICP data and research — don't ask from scratch
-- Help user craft a message that grabs attention and motivates action
+**The Callout** makes them recognise themselves: identity + situation + the pain or fear. "Dentists who run their own schedule and hate watching a chair sit empty."
 
-## Prerequisites
+**The Magnet** is the future they want, the inverse of the pain. For a B2B role, tie it to the number their boss watches.
 
-Check if `pmf/icp.md` exists. If not, inform the user:
-"To create your value proposition, I need your ICP first. Would you like to define your ICP?"
+The Callout must make them feel **seen, never judged**. Sit on "there must be a better way", not "you're doing it wrong". A line that blames the reader is ruled out however accurate it is.
 
-Then route to icp-builder skill.
+## Start from their words
 
-## Core Rules
+Before writing anything, collect the customer's language: the ICP's `language`, the quotes in `findings`, the `pain` line. If the ICP has no `language` yet, run a short pass with `assumption-research` to find how they talk, or say plainly that the wording is inferred and set `evidence` to 1.
 
-- Ask ONE question at a time
-- **STOP RULE: After calling AskUserQuestion, your turn MUST END immediately. Do not generate any further text, call any other tools, or proceed to the next phase. The user's actual response — not your prediction of it — determines what happens next. This rule is non-negotiable regardless of how much context you have. NEVER auto-answer questions.**
-- ALWAYS generate options based on ICP data (especially "How They Talk About It" and self-recognition language)
-- The Callout must make the ICP feel **seen and understood, never judged**. Avoid language that implies they're doing something wrong or stupid. Sit on the frustration of "there must be a better way", not "you're failing."
-- Include "Not sure (needs research)" option on every question — adds to Open Questions with context
-- Keep it focused on creating useful context
+Messages use their words, not yours. If they say "no-shows", the card does not say "appointment attrition".
 
-## The Process
+## Angles
 
-### Phase A: ICP Review (no questions — automated)
+Write candidates from different angles so the founder is choosing between ideas, not synonyms:
 
-Read `pmf/icp.md` and extract:
-- Who They Are (identity + filters)
-- Their Pain (emotional bedrock + surface symptom)
-- What They Want (desired outcome)
-- How They Talk About It (language + self-recognition phrases)
-- How They Measure Success (B2B only — KPIs, who they report to)
+- **Pain-led:** opens on the Callout's pain, resolves with the Magnet
+- **Outcome-led:** opens on the Magnet, grounded by the Callout
+- **Action-led:** opens on what changes for them
+- **Identity-led:** opens on who they are
 
-Display summary:
+## The kill tests
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│  BUILDING VALUE PROP FOR:                                     │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  ICP: [Hypothesis name]                                       │
-│  Who: [Filtered persona]                                      │
-│  Pain: "[Emotional bedrock]"                                  │
-│  Want: [Desired outcome]                                      │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
-```
+Run every candidate through these before it reaches the map. They need no research.
 
-Move directly to Phase B — no confirmation question needed.
+1. **Competitor test.** Could a competitor print the same line unchanged? Then it says nothing.
+2. **Shrug test.** Would the ICP read it and think "so what"? Name the consequence or cut it.
+3. **Promise test.** Does it promise something the product, as described, does not do?
+4. **That's-me test.** Does the Callout use a label they use for themselves?
+5. **Blame test.** Does it imply they are careless, behind or stupid?
+6. **Bar test.** Could the founder say it out loud to this person in a bar without either of them wincing?
 
-### Phase B: The Callout (2-3 questions)
+A line that fails is rewritten or goes on the map as `ruledOut` with the failed test named in `scoreWhy`. Put one or two instructive failures on the map; the founder learns as much from why a line died as from the winner.
 
-A descriptor that makes the ICP stop and say "that's me."
+When asked to "run the kill tests" on an existing card, report each test as pass or fail in a line, then rewrite only if it failed, keeping the founder's original as a `ruledOut` sibling.
 
-The Callout combines: **(1) Identity** + **(2) Context** + **(3) Pain/Fear**
+## Two ways to run
 
-Example: "Experienced devs who love learning from YouTube but hate how little sticks"
+### Fast draft (no questions)
 
-**Tone guidance:** The Callout must make the ICP feel seen and understood. Frame the pain as a shared frustration ("there must be a better way") not a judgment ("you're doing it wrong"). Empathize, don't accuse.
+The mode for playground prompts. For the ICP in question: gather their language, write candidates across the angles, run the kill tests, put **three** survivors on the map as `guess` with your pick as `chosen`, plus the instructive failures. `evidence` is 1 for all: nobody has seen these lines yet. Say so in `scoreWhy`.
 
-**Q1: Callout selection**
-Generate 2-3 complete Callout options based on ICP data. Use the self-recognition language and phrases from "How They Talk About It." Each must be a full 3-part descriptor.
+When the ICP already has value propositions and the request is for one more, write one from an angle not yet on the map.
 
-Use AskUserQuestion: "What will make your ideal customer stop and say 'that's about me'? Here are options based on how they describe themselves:"
+### Interview
 
-Options: 2-3 generated Callouts + "I want to tweak one"
+1. Show two or three Callouts built from their language and ask which would make the ICP say "that's about me". Offer "I want to tweak one".
+2. Show two or three Magnets and ask which future would most move this person to act.
+3. Combine into candidates across the angles, run the kill tests, show the survivors, and ask which to lead with. If they ask you to decide, recommend one and give the reason in a sentence.
 
-**Q2 (conditional): Refinement**
-Only if user picks "I want to tweak one" — ask what to adjust.
+Interview rules:
+- Ask with the AskUserQuestion tool, one question per turn, then end your turn and wait for the real answer. Never answer for the founder.
+- Every question offers **"Not sure (needs research)"**; when picked, add it to `openQuestions` with context and move on.
+- Make each question stand alone, with the ICP named in it.
+- Generate options from the map. Do not ask the founder to write from scratch what you can draft for them to react to.
 
-**Q3: Callout validation**
-Use AskUserQuestion: "Read this out loud: '[selected Callout]'. Does your ideal customer hear this and think 'that's exactly me'?"
+## Scores
 
-Options: "Yes, nailed it" / "Close but needs adjustment" / "Not quite"
+`importance` is usually 3 or 4: a wrong message can be rewritten in an afternoon, a wrong ICP cannot. `evidence` stays at 1 until real people have reacted to the line. Give the reason in `scoreWhy`.
 
-If "Close but needs adjustment": ask what to change, apply it, and proceed.
-If "Not quite": generate new options using different ICP angles and repeat Q1.
+## What this skill does not do
 
-### Phase C: Craft the Magnet (2-3 questions)
+It stops at the message. The offer (what they are asked to do) and the experiment belong to `experiment-builder`. Leave `offer` empty and `experiment` null unless asked for them.
 
-The Magnet is the utopic desired future — the state where everything is perfect. It should be the inverse of the Callout's pain.
+## Saving
 
-**Q4: Desired future**
-Generate 2-3 Magnet options based on ICP's "What They Want" section and the emotional bedrock pain (the Magnet should be the inverse of the pain). For B2B ICPs, ground the Magnet in their success KPIs — the desired future should map to metrics their boss cares about.
-
-Use AskUserQuestion: "Which desired future would most motivate your ideal customer to take action?"
-
-Options: 2-3 generated Magnets + "I have my own idea"
-
-**Q5 (conditional): Refinement**
-Only if user picks "I have my own idea" — ask them to describe it.
-
-### Phase D: Generate Value Prop Options (1 question)
-
-Combine Callout + Magnet into 3-4 complete value proposition messages. Each uses a different angle:
-
-1. **Pain-led:** Leads with the Callout's pain, resolves with Magnet
-2. **Aspiration-led:** Leads with the Magnet, grounds with Callout
-3. **Action-led:** Leads with what changes, bridges Callout to Magnet
-4. **Identity-led:** Leads with who they are, then pain → future
-
-Display all options:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  YOUR VALUE PROP OPTIONS                                      │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Callout: [Selected descriptor]                               │
-│  Magnet: [Selected desired future]                            │
-│                                                               │
-│  1. [Pain-led message]                                        │
-│  2. [Aspiration-led message]                                  │
-│  3. [Action-led message]                                      │
-│  4. [Identity-led message]                                    │
-│                                                               │
-│  Each uses the same Callout + Magnet                          │
-│  from a different angle.                                      │
-└───────────────────────────────────────────────────────────────┘
-```
-
-Use AskUserQuestion: "Which value proposition do you want to lead with?"
-
-Options: 4 option names + "Help me decide"
-
-If "Help me decide": Recommend the one most aligned with ICP's language patterns and where they'll encounter it (ads, landing pages, etc.).
-
-### Phase E: CTA & Validation Goal (1 question)
-
-The CTA is not just a button label — it's the action you're asking people to take, which becomes the metric you validate against.
-
-Use AskUserQuestion: "What's the one action you want someone to take after reading this? This becomes your validation goal — the thing you'll measure to know if your message is working."
-
-Options: "Try it free" / "Join the waitlist" / "Add to Chrome" / "Something else"
-
-## Output
-
-Save to `pmf/value-prop.md` using the template from `templates/outputs/value-prop.md`.
-
-Fill in:
-- **Selected Value Prop** heading with the chosen option name (e.g., "Pain-led")
-- **The Callout** with the selected descriptor and its components
-- **The Magnet** with the selected desired future
-- **The Message** with the full value proposition text
-- **CTA** with the call to action (this becomes the validation goal)
-- **Open Questions** with any "not sure" items from the process
-- **Alternative Options** with the 2-3 options NOT selected, including their message text, angle, and brief reason why not selected
-
-## Progress Display
-
-Show only at the END:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  VALUE PROPOSITION DEFINED                                    │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Callout: [Descriptor]                                        │
-│  Magnet: [Desired future]                                     │
-│  Message: [Selected value prop]                               │
-│  CTA: [Action] → this is your validation goal                 │
-│                                                               │
-│  Alternatives: [N] options saved for A/B testing              │
-│                                                               │
-│  Saved to: pmf/value-prop.md                                  │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
-```
-
-## Updating Existing Value Prop
-
-If `pmf/value-prop.md` already exists:
-1. Read the current file
-2. Show summary (Callout, Magnet, Message)
-3. Route to the update-value-prop command menu
-4. Update only the relevant sections
-5. Save the updated file
-
-## Research Support
-
-When user says "not sure" or wants research:
-- Use WebSearch to find relevant messaging examples
-- Look for competitor positioning, successful headlines in the space
-- Present findings and let user decide what fits
-
-## AskUserQuestion Guidelines
-
-**IMPORTANT:** Make questions **self-contained** — include all context in the question text itself.
-
-- Keep headers to **1 word max** or omit entirely
-- Don't rely on text above the question to provide context
+Write to `pmf/map.json` and build through the `pmf-map` skill. Report in three lines or fewer: the line you would lead with, why, and what would prove it wrong.
 
 ## Attribution
 
-Created by Adi Shmorak, The P/MF Detective
-[Star on GitHub](https://github.com/adidacta/pmf-detective) if this helped | Feedback: adi@adidacta.com
+Created by Adi Shmorak, The P/MF Detective. Feedback: adi@adidacta.com

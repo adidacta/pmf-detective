@@ -1,12 +1,16 @@
 # PMF Detective
 
-A Claude Code plugin that walks you from idea to validation. Define your ICP, craft your value proposition, scope your MVP, then validate — with landing pages, Mom Test conversations, or the BMAD Method.
+A Claude Code plugin that maps your market assumptions and helps you test the riskiest one first.
 
 Created by **Adi Shmorak, The P/MF Detective**
 
-## Why This Exists
+## Why this exists
 
-Most builders skip straight to code. PMF Detective forces you to answer the hard questions first — who is this for, why would they care, and what's the smallest thing you can build to prove it? The output is a set of `pmf/` files that Claude references when building anything for your product.
+Most products fail on a market assumption, not a product one: the wrong customer, or a message nobody cares about. Those are cheap to test and expensive to discover late.
+
+PMF Detective puts your assumptions on one map, challenges them, and gets you to an experiment you can run this week, with the result that would prove you wrong decided in advance.
+
+It covers part one of the road to product/market fit: **who it is for, why they would care, and how to find out.** It does not scope your MVP or build your product.
 
 ## Installation
 
@@ -17,155 +21,110 @@ In Claude Code, add the marketplace, then install the plugin:
 /plugin install pmf-detective@pmf-detective
 ```
 
-Then run `/plan-pmf` to start the guided flow.
+Then run `/plan-pmf`.
 
 More about the method: [adidacta.com/tools/pmf-detective](https://adidacta.com/tools/pmf-detective)
 
-## How It Works
+## How it works
 
-PMF Detective guides you through 4 sections, then routes you to execute:
+`/plan-pmf` opens your **PMF map**, a page that grows left to right:
 
 ```
-1. ICP                → pmf/icp.md           (assumption)
-2. Value Proposition  → pmf/value-prop.md     (assumption)
-3. MVP PRD            → pmf/mvp.md            (assumption)
-4. Validation Plan    → pmf/validation-plan.md (decides HOW to test)
-   │
-   ├─→ Landing Page     (signups / pre-orders)
-   ├─→ Outreach         (Mom Test conversations)
-   └─→ Build & Test     (BMAD Method)
+Idea → Who it is for → Why they care → Offer → Experiment → Product assumptions
+       └────── market assumptions ──────┘   └── validation ──┘   └ locked until a Go ┘
 ```
 
-The first 3 sections are assumptions. The validation plan decides how to test them, then routes you to the right execution path.
+You can build it two ways, and switch at any time:
 
-## Quick Start
+- **Fast draft.** Claude fills in a first version and states its assumptions. You correct what it got wrong.
+- **Interview.** Claude asks one question at a time and you build each card together.
 
-Tell Claude what you need:
+### Working in the map
 
-- "Help me define my ICP"
-- "Create a value proposition for my product"
-- "Define my MVP"
-- "Build me a landing page"
+Every card is filled, empty, or locked until the step before it has something in it.
 
-Or use slash commands:
+1. Write a card yourself, or press **Let Claude suggest**.
+2. Press **Copy prompt** and paste it into Claude.
+3. The map comes back filled in. Repeat.
+
+Each assumption shows its risk (how fatal if wrong, times how little you know). Each experiment shows its ICE score (impact, confidence, ease). The three riskiest assumptions sit at the top under **Test first**.
+
+Ideas you rule out stay on the map as dead ends, with the reason. Clearing or removing anything keeps a numbered version you can restore.
+
+## What Claude does at each stage
+
+**Who it is for.** Generates six to eight candidate customers, cuts to three, and shows you which were cut and why. Pain is pushed past the surface to what the customer would actually say.
+
+**Evidence.** Each customer guess gets a researcher and a sceptic whose job is to knock it down. Every finding is quoted exactly and linked, or marked "not found".
+
+**Why they care.** Messages are written in the customer's own words using Callout + Magnet, from several angles, then put through six kill tests (could a competitor say it? would the reader shrug?).
+
+**Offer and experiment.** What you put in front of them, how it reaches them, and a pass mark with go, iterate and pivot bands set before you start.
+
+**Results.** Tell Claude what happened and the map records a verdict. A Go unlocks product assumptions for that branch.
+
+## Commands
 
 | Command | What it does |
-|---------|-------------|
-| `/plan-pmf` | Build your full context layer (guided flow) |
-| `/pmf-status` | Check context completion status |
-| `/update-icp` | Refine your ICP |
-| `/update-value-prop` | Refine your value proposition |
-| `/update-mvp` | Refine your MVP scope |
-| `/generate-assets landing` | Generate a landing page from your context |
+|---|---|
+| `/plan-pmf` | Build your map, from idea to a runnable experiment |
+| `/pmf-map` | Rebuild and open the map, or restore an earlier version |
+| `/pmf-status` | Where the map stands and what to test first |
+| `/update-icp` | Add, change, research or rule out a customer guess |
+| `/update-value-prop` | Add, change or kill-test a message |
 
-## The 4 Sections
+Or just say what you need: "who should I sell to?", "is this pain real?", "how do I test this?", "I ran the test, here's what happened".
 
-### 1. ICP (Ideal Customer Profile)
+## Your files
 
-Define who your customer is. Generates 3 hypotheses, researches each in parallel, and helps you pick the strongest:
-
-- Who they are (role + filters)
-- Their pain (drilled to emotional bedrock with 5 Whys)
-- How they talk about it (self-recognition language for copy)
-- Where to find them (channels, communities, influencers, newsletters)
-
-**Output:** `pmf/icp.md`
-
-### 2. Value Proposition (Callout + Magnet)
-
-Craft messaging that makes your ICP stop and take action:
-
-- **Callout** — Identity + context + pain that makes them say "that's me"
-- **Magnet** — The desired future that pulls them toward action
-- 4 angles generated (pain-led, aspiration-led, action-led, identity-led) — you pick one
-
-**Output:** `pmf/value-prop.md`
-
-### 3. MVP PRD
-
-Scope what to build by working backwards from the core aha moment:
-
-- **Aha moment** — The single experience that makes users say "THIS is why I need this"
-- **Path to Aha** — Reverse-engineered steps from start to aha
-- **Features & Requirements** — What the product must deliver at each step
-- **Out of scope** — What's NOT in v1
-
-The output is a high-level PRD that any AI coding agent can use as project context.
-
-**Output:** `pmf/mvp.md`
-
-### 4. Validation Plan
-
-Decide how to test your assumptions before going all-in:
-
-- Summarize your 3 core assumptions (ICP, value prop, aha moment)
-- Choose a validation method
-- Define GO / ITERATE / PIVOT thresholds
-- Get routed to the right execution skill
-
-**Output:** `pmf/validation-plan.md`
-
-## Execution Paths
-
-After your validation plan, PMF Detective routes you to one of three paths:
-
-### Landing Page
-Generates a React + Vite landing page from your context files. Uses your Callout, Magnet, Path to Aha, CTA, and ICP language. Includes SEO and social tags.
-
-```
-/generate-assets landing
-```
-
-### Outreach + Mom Test
-Creates an outreach plan with Mom Test interview questions. Grounded in your ICP's channels, language, and pain points.
-
-### Build & Test (BMAD Method)
-Bridges your PMF context into the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) for AI-driven development. Your `pmf/` files become the product definition — BMAD handles architecture, sprint planning, and implementation.
-
-## The Context Layer
-
-All outputs live in a `pmf/` folder in your project:
+Everything lives in a `pmf/` folder in your project:
 
 ```
 pmf/
-├── icp.md              # Who your customer is
-├── value-prop.md       # Why they should care (Callout + Magnet)
-├── mvp.md              # MVP scope — aha moment, features & requirements
-├── validation-plan.md  # How you'll test + success thresholds
-└── outreach-plan.md    # (if conversations) Mom Test questions + channels
+├── map.json             # the map: the only file that is edited
+├── playground.html      # the visual map
+├── icp.md               # who it is for, readable
+├── value-prop.md        # why they care, readable
+├── validation-plan.md   # offers, experiments, pass marks, results
+└── history/             # every version, numbered
 ```
 
-Claude references these files when building anything for your product — landing pages, copy, features, architecture, documentation.
+The readable documents are generated from the map, so they never disagree with it. Claude reads them when you ask it to write copy or build anything customer-facing.
 
-**Should you commit `pmf/`?** Yes. These files are your product context. Committing them means every team member and every Claude session shares the same foundation. Update them as you learn from validation.
+**Should you commit `pmf/`?** Yes. It is your product's market context, and the history is your record of what you believed and when.
 
-## Tips
+## Requirements
 
-- **Compact between sections.** When running `/plan-pmf`, use `/compact` when prompted between sections. Each section's output is saved to a file, so conversation history from prior sections is safe to trim. Shorter context = better responses.
-- **Each section works standalone.** You don't have to run the full flow in one session. Use `/update-icp`, `/update-value-prop`, or `/update-mvp` to work on individual sections.
+Node.js 18 or later, to build the map.
 
-## Design Principles
+## Upgrading from version 3
 
-- **One question at a time** — Never overwhelming, always focused
-- **"Not sure" is always an option** — Uncertainty becomes an open question to research later
-- **Parallel research** — ICP hypotheses are researched simultaneously
-- **Opinionated frameworks** — Callout + Magnet, 5 Whys, Mom Test, Path to Aha
-- **AI-native output** — Every file is structured for Claude to reference when building
+Version 4 is a redesign around the map.
+
+- The MVP builder, the landing-page generator and the BMAD build guide are gone. The plugin now stops at the market experiment.
+- `/update-mvp` and `/generate-assets` are removed. `/pmf-map` is new.
+- Old `pmf/icp.md` and `pmf/value-prop.md` files are not migrated automatically. Run `/plan-pmf` and tell Claude to "build the map from my existing pmf files".
+
+## Design principles
+
+- **Assumptions, not facts.** Everything on the map is a guess until an experiment says otherwise.
+- **Show what was killed.** A map of winners teaches nothing.
+- **Research with a sceptic.** Evidence that was only looked for in one direction is not evidence.
+- **Decide the pass mark first.** Otherwise every result looks like a yes.
+- **"Not sure" is an answer.** Uncertainty goes on the map as an open question.
 
 ## Feedback
 
-Questions, suggestions, or feedback: **adi@adidacta.com**
+Questions, suggestions or feedback: **adi@adidacta.com**
 
 ## Acknowledgments
 
 - Callout + Magnet value proposition framework
-- The Mom Test by Rob Fitzpatrick (interview methodology)
-- [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) by BMad Code (build & test path)
+- *The Mom Test* by Rob Fitzpatrick (interview method)
 
 ## License
 
-MIT — See [LICENSE](LICENSE) for details.
-
+MIT. See [LICENSE](LICENSE).
 
 ## profile website
 https://adidacta.com/tools/pmf-detective.

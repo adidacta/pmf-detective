@@ -6,8 +6,8 @@
     "email": "adi@adidacta.com"
   },
   "metadata": {
-    "description": "Build your PMF context layer — ICP, value prop, MVP PRD — then validate with landing pages, conversations, or BMAD.",
-    "version": "3.2.2"
+    "description": "Map your market assumptions (ICP, value proposition, offer, experiment) on a visual playground and test the riskiest first.",
+    "version": "4.0.0"
   },
   "plugins": [
     {
@@ -16,8 +16,8 @@
         "source": "url",
         "url": "https://github.com/adidacta/pmf-detective.git"
       },
-      "description": "Build your PMF context layer — ICP, value prop, MVP PRD — then validate with landing pages, Mom Test conversations, or the BMAD Method.",
-      "version": "3.2.2",
+      "description": "Map your market assumptions on a visual playground: who it is for, why they would care, the offer, and the experiment with a pass mark set in advance. Research comes with a sceptic.",
+      "version": "4.0.0",
       "author": {
         "name": "Adi Shmorak",
         "email": "adi@adidacta.com"
@@ -30,7 +30,8 @@
         "product-market-fit",
         "validation",
         "icp",
-        "value-proposition"
+        "value-proposition",
+        "experiments"
       ],
       "category": "productivity",
       "homepage": "https://github.com/adidacta/pmf-detective"

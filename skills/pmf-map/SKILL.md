@@ -1,0 +1,145 @@
+---
+name: pmf-map
+description: >
+  Keeps the PMF map: the single file (pmf/map.json) that holds the founder's market assumptions,
+  and the playground page built from it. Use when a message starts with "Update my PMF map",
+  when the founder pastes a prompt copied from the playground, or says "open the map",
+  "show my PMF map", "rebuild the playground", "restore this map", or "go back to version N".
+  Every other PMF Detective skill uses this one to save its work.
+allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
+---
+
+# PMF Map
+
+The map is the product of this plugin. It is a tree that grows left to right:
+
+```
+Idea → Who it is for (ICP) → Why they care (value proposition) → Offer → Experiment → Product assumptions
+       └──────────── market assumptions ────────────┘   └─ validation experiment ─┘   └ locked until a Go ┘
+```
+
+Everything on it is an assumption until an experiment says otherwise. Your job in this skill is to keep the map true to what the founder said and what the evidence shows, and to put it back in front of them after every change.
+
+## One source of truth
+
+`pmf/map.json` is the only file anyone edits. Everything else in `pmf/` is generated from it by the build script and must never be edited by hand:
+
+```
+pmf/
+├── map.json             # the map (edit this, nothing else)
+├── playground.html      # the visual map the founder works in
+├── icp.md               # readable ICP document, for Claude and people
+├── value-prop.md        # readable value proposition document
+├── validation-plan.md   # offers, experiments, pass marks, results
+└── history/map-vN.json  # every version ever built, numbered, never overwritten
+```
+
+## The build script
+
+`scripts/build-map.mjs` sits in this skill's folder (also reachable as `${CLAUDE_PLUGIN_ROOT}/skills/pmf-map/scripts/build-map.mjs`; if neither resolves, Glob for `**/pmf-map/scripts/build-map.mjs`). Run it from the founder's project root.
+
+| Command | What it does |
+|---|---|
+| `node <script> init --idea "one line"` | Creates `pmf/map.json` if there is none, then builds. |
+| `node <script> build` | Normalises the map, gives it the next version number, copies it to `pmf/history/`, regenerates the playground and the three documents. |
+
+Add `--open` to open the playground in the founder's browser.
+
+You never write version numbers, history files, the playground or the documents yourself. The script does all of that, so they cannot drift apart.
+
+## Showing the playground
+
+After every build, the founder should be looking at the new map without doing anything.
+
+- **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same.
+- **Otherwise (a terminal):** run the build with `--open`. The script can ask the system to open a browser but cannot tell whether one appeared, so the first time, give the founder the file path in one line as well. In a remote or headless session nothing will open: say so and give the path.
+
+The first time the playground appears, say in two lines what it is for: they can fill in cards there and press **Copy prompt** to send their changes back to you, or simply keep talking to you here. Do not explain the page beyond that. It has its own three-step guide.
+
+## The map file
+
+camelCase throughout. Unknown fields are preserved, so add nothing the schema does not name.
+
+```json
+{
+  "id": "map1a2b3c4d",
+  "version": 3,
+  "idea": "One line.",
+  "openQuestions": ["Things the founder marked Not sure, with enough context to act on later"],
+  "icps": [
+    {
+      "id": "icp1",
+      "name": "Who it is for, specific enough to find ten of them",
+      "who": "The filters that narrow it: stage, tools, a recent trigger, what they use today",
+      "pain": "The pain in their words, at emotional depth",
+      "status": "guess | chosen | backup | ruledOut",
+      "importance": 5,
+      "evidence": 2,
+      "scoreWhy": "One line: why these scores. For ruledOut: why it was ruled out.",
+      "findings": [{ "quote": "exact words", "claim": "what it shows", "source": "where it came from", "url": "https://… (omit for the founder's own data)", "kind": "for | against" }],
+      "language": ["phrases they use about the pain or themselves"],
+      "channels": ["where they can be reached, named precisely"],
+      "sceptic": "The strongest case against this ICP, in one or two lines",
+      "valueProps": [
+        {
+          "id": "vp1",
+          "angle": "Pain-led | Outcome-led | Action-led | Identity-led",
+          "message": "The line that should make them stop and say: that's me",
+          "status": "guess | chosen | backup | ruledOut",
+          "importance": 4,
+          "evidence": 1,
+          "scoreWhy": "One line",
+          "offer": "What you put in front of them: what they get, what it costs them, what they do next",
+          "experiment": { "method": "", "passMark": "", "impact": 7, "confidence": 5, "ease": 6, "result": "", "verdict": "none | go | iterate | pivot" },
+          "product": { "product": "", "businessModel": "" }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Scores.** You propose, the founder overrides.
+- `importance` (1 to 5): how fatal it is if this assumption is wrong.
+- `evidence` (1 to 5): how much is actually known. 1 is a hunch, 3 is several independent sources, 5 is observed behaviour or money changing hands.
+- The page shows risk as importance × (6 − evidence): High at 20 and over, Medium from 10 to 19, Low below 10. Never store a risk number.
+- `impact`, `confidence`, `ease` (1 to 10) rate an experiment, not a belief.
+- Every score you set comes with a `scoreWhy`. A score without a reason is noise.
+
+**An empty step stays empty.** `offer: ""`, `experiment: null` and empty `product` fields mean the founder has not reached that step. Do not fill them to be helpful.
+
+**Product assumptions are last.** Write `product` only when that branch's experiment has verdict `go`, or the founder explicitly asks.
+
+## When the founder pastes "Update my PMF map"
+
+The playground writes this prompt. It has three parts: what the founder typed since your last version, what they want you to do, and the full map as JSON with their edits already in it.
+
+1. **Save their map first.** Write the JSON from the prompt to `pmf/map.json` exactly as given. Their wording, scores, statuses and results are theirs. Do not improve them.
+2. **Do only what the numbered list asks.** Each request maps to a skill; follow that skill's quality bar, in its no-questions mode:
+   - Suggest ICPs, research an ICP → `icp-builder`, `assumption-research`
+   - Suggest value propositions, run the kill tests → `value-prop-builder`
+   - Write an offer, design an experiment, propose ICE scores → `experiment-builder`
+   - Draft product assumptions → the rule above
+   Where a request needs a decision only the founder can make, make the most reasonable assumption, state it in `scoreWhy` or `openQuestions`, and continue. The map is where they will correct you.
+3. **Touch nothing else.** Cards they did not ask about stay exactly as they are. Steps they did not ask for stay empty.
+4. **Build and show** the playground.
+5. **Reply in three lines or fewer:** what you added, the one thing you would look at first, and the weakest point you noticed. No recap of the map; they are looking at it.
+
+If the pasted JSON does not parse, say so, ask them to press Copy prompt again, and change nothing.
+
+## Restoring a version
+
+"Go back to version N": copy `pmf/history/map-vN.json` over `pmf/map.json`, build, show. The build gives it a new number, so nothing is lost.
+
+"Restore this map" with a pasted `.md` backup from the playground: take the JSON block under its Data heading, write it to `pmf/map.json`, build, show.
+
+## Writing rules for anything that lands on a card
+
+- Plain words, short. A card is read at a glance.
+- An ICP name must let the founder picture where to find ten of them. "SMBs" fails. "Owner-dentists with 1 to 3 chairs" passes.
+- Pain is written the way the customer would say it, in first person.
+- Never invent evidence. No quote without a source you actually opened. See `assumption-research`.
+
+## Attribution
+
+Created by Adi Shmorak, The P/MF Detective. Feedback: adi@adidacta.com

@@ -1,142 +1,102 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code when working with code in this repository.
+Guidance for Claude Code when working on this repository.
 
-## What This Is
+## What this is
 
-**PMF Detective** is a Claude Code plugin that helps product builders create their PMF context layer — reference files that capture the "WHY" behind their product. Claude references these files when building anything for the product.
+**PMF Detective** is a Claude Code plugin that helps a founder map their **market assumptions** and test the riskiest first: who the product is for, why they would care, the offer, and the experiment. It is part one of finding product/market fit, not the whole journey.
 
-**Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry). The guided flow command is still `/plan-pmf`.
-**Marketplace name:** `pmf-detective` (in `marketplace.json`)
+The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playground built from it. The founder works in the playground, presses Copy prompt, pastes into Claude, and the map comes back filled in.
 
-## Architecture
+- **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
+- **Entry command:** `/plan-pmf`
+- **Version:** 4.0.0
 
-**Plugin Type:** Claude Code marketplace plugin (skills + commands)
-
-**Core Structure:**
-- `skills/` — AI-triggered skills with YAML frontmatter
-- `commands/` — User-invoked slash commands
-- `templates/outputs/` — Output file templates
-- `.claude-plugin/plugin.json` — Plugin metadata
-- `.claude-plugin/marketplace.json` — Marketplace listing
-
-**Skill Hierarchy:**
-```
-pmf-context (coordinator)
-├── plan-pmf-mode             (Full context builder — orchestrates the flow)
-│
-│   Context Layer (assumptions):
-├── icp-builder               (ICP section)
-├── value-prop-builder        (Value Proposition — Callout + Magnet)
-├── mvp-builder               (MVP scope — aha moment → steps → features → requirements)
-│
-│   Validation:
-├── validation-plan-builder   (Choose method + success criteria → routes to execution)
-│
-│   Execution (based on validation method):
-├── asset-generators/
-│   └── landing-generator     (Landing page — if validating with signups)
-├── outreach-builder          (Outreach plan + Mom Test — if validating with conversations)
-└── build-test-guide          (BMAD Method setup — if validating by building)
-```
-
-## The Flow
+## The map
 
 ```
-1. ICP                → pmf/icp.md           (assumption)
-2. Value Proposition  → pmf/value-prop.md     (assumption)
-3. MVP PRD            → pmf/mvp.md            (assumption)
-4. Validation Plan    → pmf/validation-plan.md (decides HOW to test)
-   │
-   ├─→ Landing Page     → landing/              (signups/pre-orders)
-   ├─→ Outreach         → pmf/outreach-plan.md  (Mom Test conversations)
-   └─→ Build & Test     → BMAD Method setup      (build the MVP)
+Idea → Who it is for (ICP) → Why they care (value proposition) → Offer → Experiment → Product assumptions
+       └──────────── market assumptions ────────────┘   └─ validation experiment ─┘   └ locked until a Go ┘
 ```
 
-The first 3 files are assumptions. The validation plan decides how to test them, then routes to the right execution skill.
+Each ICP is a branch. Each branch can fork into several value propositions. A value proposition leads to one offer and one experiment. Ruled-out cards stay on the map as dead ends, because what was killed and why is half the value.
 
-## The Context Layer
+## Structure
+
+```
+skills/
+├── pmf-context/            Entry point and router; how to use the map as context
+├── plan-pmf-mode/          The guided flow: opens the map, picks the pace, runs the stages
+├── pmf-map/                Keeps pmf/map.json, builds and shows the playground, handles pasted prompts
+│   ├── assets/playground.html     The playground template (one self-contained page)
+│   └── scripts/build-map.mjs      map.json → playground, documents, numbered history
+├── icp-builder/            Who it is for
+├── assumption-research/    Researcher + sceptic, evidence rules
+├── value-prop-builder/     Why they care: Callout + Magnet, kill tests
+├── experiment-builder/     Offer, experiment, pass mark, ICE, recording results
+└── outreach-builder/       Mom Test outreach, when the experiment is conversations
+commands/
+├── plan-pmf.md  pmf-map.md  pmf-status.md  update-icp.md  update-value-prop.md
+```
+
+## What the founder's project gets
 
 ```
 pmf/
-├── icp.md              # Who you believe your customer is (assumption)
-├── value-prop.md       # Why they should care (assumption)
-├── mvp.md              # MVP scope — aha moment, steps, features & requirements (assumption)
-├── validation-plan.md  # How you'll test these assumptions + chosen method
-└── outreach-plan.md    # (if conversations) Mom Test questions + outreach approach
+├── map.json             # the only file anyone edits
+├── playground.html      # generated
+├── icp.md               # generated
+├── value-prop.md        # generated
+├── validation-plan.md   # generated
+├── history/map-vN.json  # every version ever built
+└── outreach-plan.md     # written by outreach-builder when needed
 ```
 
-**Progress Tracking:** Context completion is detected by checking for files in user's `pmf/` directory:
-- `pmf/icp.md` → ICP defined
-- `pmf/value-prop.md` → Value proposition defined
-- `pmf/mvp.md` → MVP scope defined
-- `pmf/validation-plan.md` → Validation plan set + method chosen
+`pmf/map.json` is the single source of truth. The build script generates everything else, so the documents can never disagree with the map. Skills never write version numbers, history files, the playground or the documents by hand.
 
 ## Commands
 
 | Command | Description |
-|---------|-------------|
-| `/plan-pmf` | Build full context layer (guided flow) |
-| `/update-icp` | Update ICP section |
-| `/update-value-prop` | Update value proposition |
-| `/update-mvp` | Update MVP scope |
-| `/pmf-status` | Show context completion status |
-| `/generate-assets landing` | Generate a landing page |
+|---|---|
+| `/plan-pmf` | Build the map: idea to a runnable experiment |
+| `/pmf-map` | Rebuild and open the map; restore an earlier version |
+| `/pmf-status` | Where the map stands and what to test first |
+| `/update-icp` | Add, change, research or rule out an ICP |
+| `/update-value-prop` | Add, change or kill-test a message |
 
-## Key Conventions
+## Conventions for skills
 
-**SKILL.md Format:**
-```yaml
----
-name: skill-name
-description: >
-  Trigger conditions and purpose.
-allowed-tools: Read, Write, Glob, WebSearch, AskUserQuestion
----
-```
+Skills are written for current models: they state goals and a quality bar, and trust the model to run the conversation. Keep them that way.
 
-**Allowed Tools by Skill:**
+- **Goals, not scripts.** Say what a good card looks like and what to find out. Do not number the questions.
+- **Say a rule once, plainly.** No capitals, no "non-negotiable", no repeating the same rule in every section.
+- **No terminal furniture.** No box-drawing banners or progress bars. The playground is the display; replies are short text.
+- **Two modes everywhere:** a fast draft with no questions that states its assumptions, and an interview. Prompts pasted from the playground always run in fast-draft mode.
+- **Interview rules** (state them in each interviewing skill, briefly):
+  - Ask with the AskUserQuestion tool, one question per turn, then end the turn. The founder's real answer decides what comes next. Never answer for them.
+  - Every question offers "Not sure (needs research)". When picked, add it to `openQuestions` on the map with context, and move on.
+  - Questions stand alone: all the context is in the question text.
+- **Evidence rules** live in `assumption-research`: open the page, quote exactly, link it, or say "not found". Research always includes a sceptic. No self-awarded scores beyond the map's `evidence` number.
+- **Scores:** `importance` and `evidence` (1 to 5) on assumptions; `impact`, `confidence`, `ease` (1 to 10) on experiments. Claude proposes with a one-line reason in `scoreWhy`; the founder overrides. Risk is computed, never stored.
+- **Challenge the founder.** Name the weakest assumption. Never close with "trust your gut".
+- **Replies after a change:** three lines or fewer. The map carries the detail.
+- **JSON is camelCase.**
 
-| Skill | Tools |
-|-------|-------|
-| pmf-context (coordinator) | Read, Write, Glob, WebSearch, AskUserQuestion |
-| plan-pmf-mode | Read, Write, Glob, WebSearch, AskUserQuestion, Task |
-| icp-builder | Read, Write, Glob, WebSearch, AskUserQuestion, Task |
-| value-prop-builder | Read, Write, Glob, WebSearch, AskUserQuestion |
-| mvp-builder | Read, Write, Glob, WebSearch, AskUserQuestion |
-| validation-plan-builder | Read, Write, Glob, WebSearch, AskUserQuestion |
-| outreach-builder | Read, Write, Glob, WebSearch, AskUserQuestion |
-| landing-generator | Read, Write, Glob, Bash |
-| build-test-guide | Read, Glob, AskUserQuestion |
+## Working on the playground
 
-**UI Patterns:**
-- Use `AskUserQuestion` tool for user choices
-- Always include "Not sure" option that adds to Open Questions
-- Visual boxes using Unicode box-drawing characters (┌─┐│└─┘) at 63-char inner width
-- Progress bars: `████████░░░░░░░░░░░░ X/Y sections`
-- Show progress only at section END, not after every message
+`skills/pmf-map/assets/playground.html` is one self-contained page: no build step, no dependencies beyond web fonts that degrade gracefully.
 
-**AskUserQuestion Best Practices:**
-- The `header` field creates a visual divider — use sparingly (1 word max) or omit
-- Make questions **self-contained** — include all context in the question text
-- Don't rely on text above the question to provide context
-- BAD: "Which type?" with header "Target"
-- GOOD: "Which type of YouTube learner is your ideal customer?"
+- The build script replaces the JSON between `/*MAP*/` and `/*MAP_END*/`. Do not move or rename those markers.
+- It follows adidacta.com's look: near-black, cream text, brass frames, Big Shoulders Display, Instrument Sans and Special Elite. Amber is kept for the one primary action (Copy prompt) and for states (selected, chosen, ticked). Dark only.
+- Every card is one of three things: filled, empty (Write it / Let Claude suggest), or locked with the reason. A step unlocks when the one before it has content.
+- The prompt it writes begins "Update my PMF map." The `pmf-map` skill triggers on that line; change both together.
+- If you add a field to the map, add it in three places: the schema in `skills/pmf-map/SKILL.md`, `normalise()` and the document writers in `build-map.mjs`, and the playground if it should be visible.
+- Test changes by running the build against a scratch project and opening the page at desktop and phone widths.
 
-**Output Files:** All user outputs go to `pmf/` folder using templates from `templates/outputs/`
+## What's gitignored
 
-**Core Rules:**
-- Ask ONE question at a time
-- **STOP RULE: After calling AskUserQuestion, your turn MUST END immediately. Do not generate any further text, call any other tools, or proceed to the next phase. The user's actual response — not your prediction of it — determines what happens next. This rule is non-negotiable regardless of how much context you have.**
-- Keep it simple — we're building context, not running experiments
-- Every AskUserQuestion must include a **"Not sure (needs research)"** option. When selected: add to Open Questions in the output file with enough context to act on later. Never pressure to guess — uncertainty is valuable data.
-- NEVER auto-answer questions. Even if you can predict what the user would say based on prior context, you MUST wait for their actual input. Predicting answers defeats the entire purpose of this tool.
-
-## What's Gitignored
-
-- `pmf/` — User-generated output (not part of the plugin distribution)
-- `landing/` — Generated landing page output
-- `*.png` — Screenshots and images
+- `pmf/` (the founder's output, not part of the plugin)
+- `*.png`
 
 ## Attribution
 
