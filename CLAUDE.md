@@ -9,8 +9,8 @@ Guidance for Claude Code when working on this repository.
 The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playground built from it. The founder works in the playground, presses Copy prompt, pastes into Claude, and the map comes back filled in.
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
-- **Entry command:** `/plan-pmf`
-- **Version:** 4.0.0
+- **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
+- **Version:** 4.0.1
 
 ## The map
 
@@ -26,7 +26,7 @@ Each ICP is a branch. Each branch can fork into several value propositions. A va
 ```
 skills/
 ├── pmf-context/            Entry point and router; how to use the map as context
-├── plan-pmf-mode/          The guided flow: opens the map, picks the pace, runs the stages
+├── plan-pmf/          The guided flow: opens the map, picks the pace, runs the stages
 ├── pmf-map/                Keeps pmf/map.json, builds and shows the playground, handles pasted prompts
 │   ├── assets/playground.html     The playground template (one self-contained page)
 │   └── scripts/build-map.mjs      map.json → playground, documents, numbered history
@@ -36,7 +36,7 @@ skills/
 ├── experiment-builder/     Offer, experiment, pass mark, ICE, recording results
 └── outreach-builder/       Mom Test outreach, when the experiment is conversations
 commands/
-├── plan-pmf.md  pmf-map.md  pmf-status.md  update-icp.md  update-value-prop.md
+├── pmf-status.md  update-icp.md  update-value-prop.md
 ```
 
 ## What the founder's project gets
@@ -63,6 +63,8 @@ pmf/
 | `/pmf-status` | Where the map stands and what to test first |
 | `/update-icp` | Add, change, research or rule out an ICP |
 | `/update-value-prop` | Add, change or kill-test a message |
+
+`/plan-pmf` and `/pmf-map` are skills run by name, not files in `commands/`. Claude Code lists every skill in the slash menu, so a command file that only points at a skill shows up as a confusing second entry. Do not add one. The three files in `commands/` have no skill of the same name.
 
 ## Conventions for skills
 

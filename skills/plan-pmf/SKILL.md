@@ -1,5 +1,5 @@
 ---
-name: plan-pmf-mode
+name: plan-pmf
 description: >
   The guided flow that builds a founder's PMF map from an idea: who it is for, why they would care,
   the offer, and the experiment that tests it. Use when the founder runs /plan-pmf, or says
@@ -17,6 +17,8 @@ Idea → Who it is for → Why they care → Offer → Experiment      (→ prod
 ```
 
 The map is built in front of them, one stage at a time. Each stage is run by its own skill; this one sets up, chooses the pace, and moves between stages. Read each stage's skill when you reach it and hold to its quality bar.
+
+If the founder typed something after the command, treat it as their idea: $ARGUMENTS
 
 ## 1. Open the map first
 
