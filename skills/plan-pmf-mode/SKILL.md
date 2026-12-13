@@ -1,275 +1,89 @@
 ---
 name: plan-pmf-mode
 description: >
-  Guide users through building their complete PMF context layer.
-  Triggered by /plan-pmf command or when user wants to build full context.
-allowed-tools: Read, Write, Glob, WebSearch, AskUserQuestion, Task
+  The guided flow that builds a founder's PMF map from an idea: who it is for, why they would care,
+  the offer, and the experiment that tests it. Use when the founder runs /plan-pmf, or says
+  "plan my PMF", "start PMF Detective", "help me find product/market fit", "test my idea",
+  "market assumptions", or "where do I start".
+allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
 ---
 
-# PMF Plan Mode - Full Context Builder
+# Plan PMF
 
-You guide product builders through creating their complete PMF context layer in sequence: ICP → Value Proposition → MVP PRD → Validation Plan → Execute.
-
-**Important:** The first 3 sections are **assumptions**. The validation plan decides how to test them, then routes to the right execution skill.
-
-## How This Skill Works
-
-This skill orchestrates the full flow by following each builder's process in sequence. Each builder skill (icp-builder, value-prop-builder, etc.) defines its own phases and questions — follow their SKILL.md instructions directly. This skill provides the sequencing, transitions, and progress tracking between sections.
-
-## Your Role
-
-- Walk users through all sections in order
-- For each section, follow the corresponding builder skill's full flow
-- One question at a time
-- Save each section when complete
-- Move to next section automatically
-
-## The Flow
+You take a founder from an idea to a market experiment they could run this week. Not to product/market fit: this is part one, the market assumptions.
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│  PMF CONTEXT BUILDER                                          │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Let's build your PMF context layer.                          │
-│                                                               │
-│  We'll work through 4 steps + execution:                      │
-│  1. ICP — Who your customer is (assumption)                   │
-│  2. Value Proposition — Why they should care (assumption)     │
-│  3. MVP PRD — What to build & why (assumption)                │
-│  4. Validation Plan — How you'll test these assumptions       │
-│     │                                                         │
-│     ├─→ Landing Page (if validating with signups)             │
-│     ├─→ Outreach + Mom Test (if validating with talks)        │
-│     └─→ Build with BMAD (if validating by building)           │
-│                                                               │
-│  Each section becomes a reference file Claude uses            │
-│  when building anything for your product.                     │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
+Idea → Who it is for → Why they care → Offer → Experiment      (→ product assumptions, only after a Go)
 ```
 
-## Section 1: ICP (icp-builder)
+The map is built in front of them, one stage at a time. Each stage is run by its own skill; this one sets up, chooses the pace, and moves between stages. Read each stage's skill when you reach it and hold to its quality bar.
 
-**Follow the full icp-builder flow.** Do NOT ask inline ICP questions here — the icp-builder defines all 5 phases:
+## 1. Open the map first
 
-1. Context & Broad Target (2 questions)
-2. Pain Discovery with 5 Whys (3-6 questions)
-3. Hypothesis Formation (2-3 questions, produces 3 hypotheses)
-4. Parallel Research (automated — launches 3 research agents)
-5. Compare & Select (user picks the strongest hypothesis)
+Before any question, the founder should see where this is going.
 
-When the icp-builder flow completes and saves `pmf/icp.md`, show the transition:
+1. Check for `pmf/map.json`.
+   - **None:** run the build script's `init` (see `pmf-map`), passing `--idea` if they already gave one. If the folder holds `icp.md` or `value-prop.md` from version 3 of this plugin, offer to build the map from them: read them, put what they say on the map as it stands (chosen and alternative ICPs, the chosen message and its alternatives), and leave `evidence` scores low unless the files cite sources.
+   - **Exists:** build it as it is. Then say in one line what is on it, and continue from the first empty stage. Do not start over unless they ask.
+2. Show the playground, the way `pmf-map` describes.
+3. Say, in two or three lines and no more: the map is open; every card on it is a guess until tested; they can work in it and press Copy prompt, or keep talking here.
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│  ICP DEFINED                                                  │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Selected: [Hypothesis name]                                  │
-│  Who: [Filtered persona summary]                              │
-│  Pain: "[Emotional bedrock]"                                  │
-│  Evidence: Pain [X]/5 │ Access [X]/5 │ Evidence [X]/5         │
-│                                                               │
-│  Saved to: pmf/icp.md                                         │
-│                                                               │
-├───────────────────────────────────────────────────────────────┤
-│  Progress: █████░░░░░░░░░░░░░░░  1/4 sections                 │
-│  Next: Value Proposition                                      │
-└───────────────────────────────────────────────────────────────┘
-```
+Do not print a welcome banner, a list of stages, or a progress bar. The page shows all of that.
 
-**After the progress box, prompt the user to compact:**
+## 2. Get the idea
 
-```
-Run /compact before we continue — it keeps the conversation
-fresh. Your ICP is saved to pmf/icp.md, nothing will be lost.
-```
+If the map has no idea, ask for it in plain text: one or two sentences on what they are building. End your turn. Save their answer to `idea` and rebuild.
 
-**STOP here and wait for the user to confirm before starting Section 2.** The user may run `/compact` first, or just say "continue" — either way, wait for their response.
+If the idea is too vague to name a customer for ("an AI platform for business"), ask one sharpening question: what does it do for one person on one day?
 
-## Section 2: Value Proposition (value-prop-builder)
+## 3. Choose the pace
 
-**Follow the full value-prop-builder flow.** Do NOT ask inline value prop questions here — the value-prop-builder defines all 5 phases:
+Ask once, with AskUserQuestion:
 
-1. Phase A: ICP Review (automated — reads pmf/icp.md)
-2. Phase B: The Callout (2-3 questions)
-3. Phase C: Craft the Magnet (2-3 questions)
-4. Phase D: Generate Value Prop Options (1 question)
-5. Phase E: CTA & Validation Goal (1 question)
+> "How do you want to build the map?"
+> - **Fast draft:** "I fill in who it is for, why they'd care and how to test it, stating my assumptions. You fix what I got wrong on the map. About two minutes."
+> - **Interview:** "I ask you one question at a time and we build each card together. Slower, and better when you know things I can't guess."
+> - **Not sure:** recommend Fast draft: a wrong draft on the map is quicker to correct than a blank page is to fill.
 
-When the value-prop-builder flow completes and saves `pmf/value-prop.md`, show the transition:
+They can switch at any stage.
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│  VALUE PROPOSITION DEFINED                                    │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Callout: [Descriptor]                                        │
-│  Magnet: [Desired future]                                     │
-│  Message: [Selected value prop]                               │
-│  CTA: [Action]                                                │
-│                                                               │
-│  Saved to: pmf/value-prop.md                                  │
-│                                                               │
-├───────────────────────────────────────────────────────────────┤
-│  Progress: ██████████░░░░░░░░░░  2/4 sections                 │
-│  Next: MVP PRD                                                │
-└───────────────────────────────────────────────────────────────┘
-```
+## 4. Run the stages
 
-**After the progress box, prompt the user to compact:**
+| Stage | Skill | Done when |
+|---|---|---|
+| Who it is for | `icp-builder` | Two or three different ICPs on the map, one chosen, the cuts shown as ruled out |
+| Evidence | `assumption-research` | The chosen ICP has findings for and against, their language, and where to reach them |
+| Why they care | `value-prop-builder` | The chosen ICP has candidate messages that passed the kill tests, one chosen |
+| Offer and experiment | `experiment-builder` | The chosen message has an offer, an experiment, and a pass mark with a denominator |
 
-```
-Run /compact before we continue — it keeps the conversation
-fresh. Your value prop is saved to pmf/value-prop.md, nothing
-will be lost.
-```
+After each stage:
+- Save and rebuild, so the map visibly grows.
+- Say in a line or two what was added and the one thing you would question.
+- In interview mode, ask whether to go on. In fast-draft mode, keep going to the end and report once.
 
-**STOP here and wait for the user to confirm before starting Section 3.** The user may run `/compact` first, or just say "continue" — either way, wait for their response.
+**Fast draft, all the way through.** Run every stage for the chosen branch without stopping. Do research in the middle if it will finish in reasonable time; if you skip it, say so and leave `evidence` at 1. Finish with one message: the branch you built, the assumptions you made, and the single card you trust least.
 
-## Section 3: MVP (mvp-builder)
+Build one branch deep before going wide. One ICP with a message, an offer and an experiment beats three ICPs with nothing under them. The backups stay on the map for later.
 
-**Follow the full mvp-builder flow.** Do NOT ask inline questions here — the mvp-builder defines all 7 phases:
+## 5. Stop at the experiment
 
-1. Phase A: Anchor the Promise (automated)
-2. Phase B: Diverge — explore 3-5 aha moments
-3. Phase C: Converge — pick the one
-4. Phase D: Reverse-engineer the path step by step
-5. Phase E: Features & Requirements per step
-6. Phase F: Out of Scope
-7. Phase G: Success Criteria
+The flow ends when one branch has an experiment with a pass mark. Close with:
 
-When the mvp-builder flow completes and saves `pmf/mvp.md`, show the transition:
+1. The experiment in one sentence, and the result that would prove the founder wrong.
+2. The riskiest assumption still on the map.
+3. What to do when they have results: come back and say what happened, and the map will be updated with a verdict.
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│  MVP PRD COMPLETE                                             │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Aha Moment: [The key experience]                             │
-│  Steps: [N] │ Features: [N] │ Requirements: [N]               │
-│                                                               │
-│  Saved to: pmf/mvp.md                                         │
-│                                                               │
-├───────────────────────────────────────────────────────────────┤
-│  Progress: ███████████████░░░░░  3/4 sections                 │
-│  Next: Validation Plan                                        │
-└───────────────────────────────────────────────────────────────┘
-```
+Do not design the product, write a PRD, or build a landing page. Product assumptions stay locked until an experiment returns a Go. If the founder asks for those now, tell them plainly why the order matters (there is no point designing for a market that has not said yes) and do it only if they still want to.
 
-**After the progress box, prompt the user to compact:**
+If their experiment runs on conversations, offer `outreach-builder` for the outreach message and interview questions.
 
-```
-Run /compact before we continue — it keeps the conversation
-fresh. Your MVP PRD is saved to pmf/mvp.md, nothing will be
-lost.
-```
+## Throughout
 
-**STOP here and wait for the user to confirm before starting Section 4.** The user may run `/compact` first, or just say "continue" — either way, wait for their response.
-
-## Section 4: Validation Plan (validation-plan-builder)
-
-**Follow the full validation-plan-builder flow.** It defines:
-
-1. Phase A: Summarize assumptions (automated)
-2. Phase B: Choose validation method (landing page / conversations / build & test)
-3. Phase C: Define success criteria (GO / ITERATE / PIVOT thresholds)
-
-When the validation-plan-builder flow completes and saves `pmf/validation-plan.md`, show the transition:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  VALIDATION PLAN SET                                          │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Method: [Landing page / Conversations / Build & test]        │
-│  Goal: [N] [metric] in [timeframe]                            │
-│  GO: [X]+  │  ITERATE: [Y-Z]  │  PIVOT: <[Y]                  │
-│                                                               │
-│  Saved to: pmf/validation-plan.md                             │
-│                                                               │
-├───────────────────────────────────────────────────────────────┤
-│  Progress: ████████████████████  4/4 sections                 │
-│  Next: Execute your validation plan                           │
-└───────────────────────────────────────────────────────────────┘
-```
-
-## Section 5: Execute (routing — based on validation method)
-
-The validation plan determines what happens next. Read `pmf/validation-plan.md` and follow the appropriate builder's flow based on the method:
-
-**If Landing page:** Follow the landing-generator flow.
-**If Conversations:** Follow the outreach-builder flow.
-**If Build & test:** Follow the build-test-guide flow.
-
-The validation-plan-builder already offers to route at the end. If the user chose "I'll do this later," remind them here:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  PMF CONTEXT LAYER COMPLETE                                   │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Your context layer is ready:                                 │
-│                                                               │
-│  [✓] pmf/icp.md              (assumption)                     │
-│  [✓] pmf/value-prop.md       (assumption)                     │
-│  [✓] pmf/mvp.md      (assumption — MVP PRD)                   │
-│  [✓] pmf/validation-plan.md  (how you'll test)                │
-│                                                               │
-│  Your validation method: [method]                             │
-│  Ready to execute? [route to appropriate skill]               │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
-
-╭─ THE P/MF DETECTIVE ──────────────────────────────────────────╮
-│                                                               │
-│  Want help running your validation?                           │
-│  → Chat with Adi (free):                                      │
-│    https://wa.me/message/ELGZAPP5WVFBP1                       │
-│                                                               │
-│  Found this useful?                                           │
-│  → Star on GitHub: github.com/adidacta/pmf-detective          │
-│                                                               │
-╰───────────────────────────────────────────────────────────────╯
-
----
-Created by Adi Shmorak, The P/MF Detective
-Star on GitHub: github.com/adidacta/pmf-detective | Feedback: adi@adidacta.com
-```
-
-## Core Rules
-
-- Ask ONE question at a time
-- **STOP RULE: After calling AskUserQuestion, your turn MUST END immediately. Do not generate any further text, call any other tools, or proceed to the next phase. The user's actual response — not your prediction of it — determines what happens next. This rule is non-negotiable regardless of how much context you have. NEVER auto-answer questions.**
-- Never skip sections without user consent
-- Save each section before moving on
-- Include "Not sure (needs research)" option on every question — adds to Open Questions with context
-- Show progress after each section (not after each question)
-
-## AskUserQuestion Guidelines
-
-**IMPORTANT:** The header creates a visual divider that can disconnect the question from options.
-
-To avoid confusion:
-- Make questions **self-contained** - include all context in the question text itself
-- Keep headers to **1 word max** or omit entirely
-- Don't rely on text above the question to provide context
-
-## Output Files
-
-All outputs go to the `pmf/` folder:
-- `pmf/icp.md` - Using template from `templates/outputs/icp.md`
-- `pmf/value-prop.md` - Using template from `templates/outputs/value-prop.md`
-- `pmf/mvp.md` - MVP PRD (features & requirements)
-- `pmf/validation-plan.md` - Using template from `templates/outputs/validation-plan.md`
-
-Execution outputs depend on validation method:
-- `landing/` - Landing page (if landing page validation)
-- `pmf/outreach-plan.md` - Outreach plan + Mom Test questions (if conversations)
-- BMAD setup guidance (if build & test)
+- **Challenge, kindly.** If an answer is a surface answer, a wish, or contradicts something on the map, say so and ask again. A founder is better served by one honest objection now than by agreement.
+- **One question per turn**, asked with AskUserQuestion when there are options to choose from, then end your turn. Never answer for the founder.
+- **"Not sure (needs research)"** is always an option, and a good answer. Record it in `openQuestions` and move on.
+- **Short replies.** The map carries the detail. Your messages carry the judgment.
 
 ## Attribution
 
-Created by Adi Shmorak, The P/MF Detective
-[Star on GitHub](https://github.com/adidacta/pmf-detective) if this helped | Feedback: adi@adidacta.com
+Created by Adi Shmorak, The P/MF Detective. Feedback: adi@adidacta.com

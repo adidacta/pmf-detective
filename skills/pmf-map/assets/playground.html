@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PMF map playground</title>
+<meta name="claude:search" content="A working board for product/market fit assumptions, drawn as a map that grows from the idea: who it is for (ICP), why they would care (value proposition), the offer and market experiment that tests each branch, and locked product assumptions at the end. You fill in a card or tick a step for Claude, see each assumption's risk and each experiment's ICE score, record results, and copy a ready-made prompt to paste into Claude so it researches, challenges and rebuilds the map. Starts empty with a three-step guide; an example clinic-scheduling case can be loaded.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600&family=Special+Elite&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; } body { margin: 0; } [hidden] { display: none !important; }
+/* Layout: a map that cascades left to right in six stages (idea, ICP, value proposition, offer, experiment, product assumptions), each branch its own row, on three coloured bands: market assumptions, validation experiment, product assumptions. A ranked "test first" strip sits above it. Clicking a node opens an editor panel on the right; a dock at the bottom always holds the prompt for Claude. On narrow screens the map becomes an indented outline and the editor a bottom sheet. */
+:root {
+  /* adidacta.com noir: near-black, cream text, brass frames. Amber is kept for the one primary action and for states (selected, chosen, ticked). The site is dark only, and so is this page. */
+  color-scheme: dark;
+  --bg: #09090b; --panel: #131210; --sunk: #1b1915; --line: #2c2925; --edge: #5a5248; --text: #ece6da; --muted: #a39d91;
+  --accent: #ff8f2b; --on-accent: #170b01; --brass: #c9a36b; --chosen: #ff8f2b; --backup: #ece6da; --out: #e0705a; --guess: #c9a36b; --go: #a9c77d;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --type: "Special Elite", "Courier New", ui-monospace, monospace; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --w0: 8.5rem; --w1: 12rem; --w2: 12rem; --w3: 12rem; --w4: 12rem; --w5: 10.5rem; --gap: 1.5rem; --pad: .75rem;
+  --band-market: #1f1a12; --band-valid: #141b1b; --ink-market: #c9a36b; --ink-valid: #8fb8b0; --raise: #1f1c18; --shade: rgba(0, 0, 0, .65);
+}
+:root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--body); padding-block: 1.25rem 8rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 78rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+h1 { font: 900 clamp(1.7rem, 4vw, 2.3rem)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h2 { font: 900 1.35rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0; }
+.eyebrow { font: .74rem var(--type); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: end; justify-content: space-between; }
+.top > div { display: grid; gap: .3rem; min-width: 0; }
+.hint { margin: 0; font-size: .82rem; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: .6rem; }
+.sec-head { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; }
+
+/* chips: every number carries its label */
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.chip { font-size: .72rem; line-height: 1.5; padding: 0 .45rem; border-radius: 2px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.chip b { color: var(--text); font: 600 .74rem var(--mono); font-variant-numeric: tabular-nums; }
+.chip.key { background: transparent; border: 1px solid var(--text); color: var(--text); }
+.pill { font-size: .72rem; line-height: 1.5; padding: 0 .5rem; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; }
+.s-chosen { color: var(--chosen); } .v-go { color: var(--go); } .s-backup { color: var(--backup); } .v-iterate { color: var(--guess); } .s-ruledOut, .v-pivot, .r-hi { color: var(--out); } .s-guess, .r-mid { color: var(--guess); } .v-none, .r-lo { color: var(--muted); }
+
+/* first-run guide: three steps, the current one lit */
+.guide { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem; }
+.guide li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .7rem; align-content: start; border: 1px solid var(--line); border-radius: 4px; padding: .65rem .8rem; color: var(--muted); }
+.guide li b { grid-row: 1 / span 2; font: 900 1.9rem/1 var(--display); color: var(--edge); }
+.guide li span { font: 600 .95rem/1.3 var(--body); }
+.guide li small { font-size: .8rem; line-height: 1.4; }
+.guide li.cur { border-color: var(--accent); color: var(--text); } .guide li.cur b { color: var(--accent); }
+.guide li.done span { text-decoration: line-through; text-decoration-color: var(--edge); } .guide li.done b { color: var(--go); }
+.guide-x { justify-self: end; font-size: .8rem; }
+.ev { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; } .ev a { color: var(--text); text-decoration-color: var(--edge); text-underline-offset: 3px; } .ev small { color: var(--muted); }
+/* test first: a gallery of the top three */
+.first { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; list-style: none; margin: 0; padding: 0; counter-reset: r; }
+.first li { counter-increment: r; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; }
+.first li::before { content: counter(r); grid-row: 1 / span 3; font: 900 2rem/1 var(--display); color: var(--brass); }
+.first small { color: var(--muted); font-size: .76rem; }
+.first b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; }
+
+/* the map */
+.board { overflow-x: auto; scrollbar-width: none; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+/* no scrollbar: when the map is wider than the board, drag the background to move it. The edge fades where there is more. */
+.board::-webkit-scrollbar { display: none; }
+.board.pan { cursor: grab; }
+.board.drag { cursor: grabbing; user-select: none; }
+/* a ruled-out card ends its branch with a dead-end marker */
+.dead { display: inline-flex; align-items: center; gap: .3rem; align-self: flex-start; margin-top: .4rem; height: 1.4rem; box-sizing: border-box; padding: 0 .55rem; border: 1px dashed var(--out); border-radius: 2px; color: var(--out); font-size: .66rem; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; opacity: .85; transition: opacity .25s ease; }
+.dead::before { content: "\2715"; }
+body.editing .board .dead { opacity: .35; }
+/* earlier versions: numbered copies kept before anything is cleared or removed */
+.vers { list-style: none; margin: 0; padding: .55rem .75rem; display: grid; gap: .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; font-size: .82rem; }
+.vers li { display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: baseline; }
+.vers b { font: 600 .8rem var(--mono); min-width: 2.2rem; }
+.vers span { color: var(--muted); flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.canvas { position: relative; padding: var(--pad); }
+.band, .stages { display: none; }
+.tree, .kids { list-style: none; margin: 0; padding: 0; position: relative; }
+.n { position: relative; padding-block: .3rem; }
+.node { display: grid; gap: .3rem; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .55rem .65rem; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease, opacity .25s ease, background-color .25s ease; }
+.node:hover { border-color: var(--text); }
+/* while the editor is open the map steps back: everything dims except the card being edited, and a dimmed card wakes up on hover */
+.band { transition: opacity .25s ease; }
+body.editing .board .node:not([aria-current="true"]) { opacity: .42; }
+body.editing .board .node:not([aria-current="true"]):hover, body.editing .board .node:not([aria-current="true"]):focus-visible { opacity: 1; }
+body.editing .band { opacity: .5; }
+body.editing .stages { opacity: .5; }
+.node[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.node.dim { opacity: .6; }
+.node.locked { border-style: dashed; background: transparent; color: var(--muted); }
+/* an empty step: write it yourself, or tick it for Claude. Locked until the step before it has something in it. */
+.slot { border-style: dashed; background: transparent; cursor: default; color: var(--muted); }
+.slot:hover { border-color: var(--line); }
+.slot.off { opacity: .55; }
+.slot.q { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--text); }
+.acts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mini { font: inherit; font-size: .78rem; padding: .25rem .6rem; border-radius: 2px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+.mini:hover { border-color: var(--text); }
+.mini.tog { border-color: var(--edge); }
+.mini.tog[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.mini.tog[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.tools { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; font-size: .82rem; color: var(--muted); }
+.link { font: inherit; border: 0; background: none; padding: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; cursor: pointer; } .link:hover { text-decoration-color: var(--accent); }
+.next { font: 500 .85rem var(--body); padding: .5rem .9rem; border-radius: 3px; border: 1px solid var(--edge); background: transparent; color: var(--text); cursor: pointer; } .next:hover { border-color: var(--accent); }
+.n.in > .node { animation: pop .35s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.kind { font: .7rem/1.3 var(--type); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ttl { font: 600 .92rem/1.3 var(--body); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sub { font-size: .8rem; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sub.on { color: var(--text); }
+/* narrow: an indented outline, each card tinted by its group */
+.kids { margin-left: .6rem; padding-left: .8rem; border-left: 1.5px solid var(--line); }
+.kids > .n::before { content: ""; position: absolute; left: -.8rem; top: 1.4rem; width: .65rem; border-top: 1.5px solid var(--line); }
+.g-market > .node:not(.slot) { background: var(--band-market); }
+.g-valid > .node:not(.slot) { background: var(--band-valid); }
+/* the stage colour lives on the card: a tinted fill and a coloured label */
+.g-market > .node:not(.slot) { border-color: color-mix(in srgb, var(--ink-market) 35%, var(--line)); }
+.g-valid > .node:not(.slot) { border-color: color-mix(in srgb, var(--ink-valid) 35%, var(--line)); }
+.g-market > .node .kind { color: var(--ink-market); }
+.g-valid > .node:not(.slot) .kind { color: var(--ink-valid); }
+@media (min-width: 62rem) {
+  /* wide: six columns, top-aligned so adding a card never moves the ones above it */
+  .canvas { width: max-content; padding-top: 4.4rem; }
+  body.editing .canvas { padding-right: 25.5rem; }
+  .band { display: block; position: absolute; top: .4rem; height: 2rem; }
+  .band span { position: absolute; top: .5rem; left: .7rem; font: 900 .95rem var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .band.market { left: .4rem; width: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + 2.5 * var(--gap) - .55rem); border-top: 2px solid var(--ink-market); }
+  .band.market span { color: var(--ink-market); }
+  .band.valid { left: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + 2.5 * var(--gap) + .15rem); width: calc(var(--w3) + var(--w4) + 2 * var(--gap) - .3rem); border-top: 2px solid var(--ink-valid); }
+  .band.valid span { color: var(--ink-valid); }
+  .band.prod { left: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + var(--w3) + var(--w4) + 4.5 * var(--gap) + .15rem); width: calc(var(--w5) + var(--gap) / 2 + var(--pad) - .55rem); border-top: 2px dashed var(--line); }
+  .band.prod span { color: var(--muted); }
+  .stages { display: flex; gap: var(--gap); position: absolute; top: 2.5rem; left: var(--pad); font: .7rem var(--type); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stages span { flex: none; box-sizing: border-box; padding-left: .1rem; }
+  .stages .c0 { width: var(--w0); } .stages .c1 { width: var(--w1); } .stages .c2 { width: var(--w2); } .stages .c3 { width: var(--w3); } .stages .c4 { width: var(--w4); } .stages .c5 { width: var(--w5); }
+  .n { display: flex; align-items: flex-start; }
+  .node { flex: none; }
+  .dead { margin-top: .7rem; }
+  .d0 > .node { width: var(--w0); } .d1 > .node { width: var(--w1); } .d2 > .node { width: var(--w2); } .d3 > .node { width: var(--w3); } .d4 > .node { width: var(--w4); } .d5 > .node { width: var(--w5); }
+  .kids { display: flex; flex-direction: column; margin: 0 0 0 var(--gap); padding: 0; border: 0; }
+  .kids::before { content: ""; position: absolute; left: calc(-1 * var(--gap)); top: 1.7rem; width: calc(var(--gap) / 2); border-top: 1.5px solid var(--line); }
+  .kids > .n::before { left: calc(var(--gap) / -2); top: 1.7rem; width: calc(var(--gap) / 2); }
+  .kids > .n::after { content: ""; position: absolute; left: calc(var(--gap) / -2); top: 0; bottom: 0; border-left: 1.5px solid var(--line); }
+  .kids > .n:first-child::after { top: 1.7rem; } .kids > .n:last-child::after { bottom: calc(100% - 1.7rem); } .kids > .n:only-child::after { display: none; }
+}
+
+/* editor panel: slides in and out; the rest of the page never moves */
+.editor .box { background: transparent; border: 1px solid var(--line); }
+.editor { position: fixed; z-index: 6; background: var(--raise); border: 1px solid var(--line); box-shadow: 0 0 0 1px var(--line), -18px 0 48px var(--shade); overflow: auto; display: grid; gap: .8rem; align-content: start; padding: 1rem; box-sizing: border-box;
+  left: 0; right: 0; bottom: var(--dock-h, 4rem); max-height: 68%; border-radius: 4px 4px 0 0; transform: translateY(110%); visibility: hidden; transition: transform .28s ease, visibility 0s linear .28s; }
+.editor.open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
+@media (min-width: 62rem) { .editor { left: auto; top: 0; right: 0; width: 24rem; max-height: none; border-radius: 0; transform: translateX(105%); padding-top: calc(1rem + env(safe-area-inset-top, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .editor, .editor.open, .node { transition: none; } .n.in > .node { animation: none; } }
+.ed-head { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.ed-head h2 { font-size: 1.05rem; }
+.x { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 3px; padding: .25rem .6rem; cursor: pointer; }
+label.f { display: grid; gap: .25rem; font-size: .78rem; color: var(--muted); min-width: 0; }
+input[type="text"], textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: .5rem .6rem; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 2.8rem; }
+.box { background: var(--sunk); border-radius: 4px; padding: .7rem; display: grid; gap: .6rem; }
+.sl { display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem; gap: .1rem .5rem; align-items: center; font-size: .78rem; color: var(--muted); }
+.sl span { grid-column: 1 / -1; } .sl input { width: 100%; accent-color: var(--brass); }
+.sl output { font: 600 .85rem var(--mono); color: var(--text); text-align: right; }
+.why { margin: 0; font-size: .8rem; color: var(--muted); }
+.asks { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ask { font: inherit; font-size: .82rem; padding: .35rem .7rem; border-radius: 2px; border: 1px solid var(--edge); background: transparent; color: var(--text); cursor: pointer; text-align: left; } .ask:hover { border-color: var(--accent); }
+.ask[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.ask[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.del { font: inherit; font-size: .78rem; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; justify-self: start; }
+
+/* dock */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: .7rem max(16px, env(safe-area-inset-right, 0px)) calc(.7rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 7; }
+.dock-in { max-width: 78rem; margin: 0 auto; display: grid; gap: .5rem; }
+.dock-row { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.dock p { margin: 0; font-size: .85rem; min-width: 0; }
+.copy { font: 600 .92rem var(--body); letter-spacing: .01em; padding: .6rem 1.1rem; border: 0; border-radius: 3px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.peek { font: inherit; font-size: .8rem; border: 0; background: none; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; cursor: pointer; padding: 0; }
+pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); border-radius: 3px; padding: .6rem .7rem; font: .76rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+</style>
+</head>
+<body>
+
+<main>
+  <header class="top">
+    <div>
+      <p class="eyebrow">PMF map · <span id="tag"></span></p>
+      <h1>Who is it for, why would they care, and how do you find out?</h1>
+    </div>
+  </header>
+
+  <section id="guideSec" aria-label="How to start" hidden>
+    <ol class="guide" id="guide"></ol>
+    <button type="button" class="link guide-x" id="guideX">Hide these steps</button>
+  </section>
+
+  <section aria-labelledby="firstH" id="firstSec">
+    <div class="sec-head"><h2 id="firstH">Test first</h2><p class="hint">The riskiest assumptions: most fatal if wrong, least known.</p></div>
+    <ol class="first" id="first"></ol>
+  </section>
+
+  <section aria-labelledby="mapH">
+    <div class="sec-head"><h2 id="mapH">The map</h2><div class="tools" id="tools"></div></div>
+    <ul class="vers" id="vers" hidden></ul>
+    <div class="board">
+      <div class="canvas">
+        <div class="band market" aria-hidden="true"><span>Market assumptions</span></div>
+        <div class="band valid" aria-hidden="true"><span>Validation experiment</span></div>
+        <div class="band prod" aria-hidden="true"><span>Product assumptions</span></div>
+        <div class="stages" aria-hidden="true">
+          <span class="c0">1 Idea</span><span class="c1">2 Who it is for</span><span class="c2">3 Why they care</span><span class="c3">4 Offer</span><span class="c4">5 Experiment</span><span class="c5">6 Locked until a Go</span>
+        </div>
+        <ul class="tree" id="tree"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="editor" id="editor" inert aria-label="Edit the selected card"></aside>
+
+<div class="dock" role="region" aria-label="Prompt for Claude">
+  <div class="dock-in">
+    <div class="dock-row">
+      <p id="dockMsg"></p>
+      <span style="display:flex;gap:.9rem;align-items:center;flex-wrap:wrap"><button class="next" type="button" id="next" hidden></button><button class="peek" type="button" id="peek" aria-expanded="false">Show the prompt</button><button class="copy" type="button" id="copy">Copy prompt</button></span>
+    </div>
+    <pre id="prompt" hidden></pre>
+  </div>
+</div>
+
+<script>
+// The map. The plugin's build script replaces everything between the two markers with pmf/map.json. Do not edit the markers.
+var MAP = /*MAP*/{ "id": "new", "version": 0, "idea": "", "icps": [] }/*MAP_END*/;
+// A worked example, loaded only when the founder asks for it.
+var EXAMPLE = {
+  id: "example", version: 4, example: true,
+  idea: "A tool that fills cancelled appointment slots for small clinics from a waiting list.",
+  icps: [
+    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "Dentists who own a small practice, run the schedule themselves and already pay for a reminder tool.", pain: "Every empty chair is an hour of staff I already paid for.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
+      valueProps: [
+        { id: "vp1", angle: "Outcome-led", message: "A full chair every hour, without chasing anyone", status: "chosen", importance: 4, evidence: 1, scoreWhy: "Untested wording. Nobody has seen it yet.",
+          offer: "Join the waiting list for a tool that refills cancelled slots from your own patient list. First month free for the first 20 practices.",
+          experiment: { method: "Landing page with a waiting list", passMark: "10% of 300 visitors join. 4% to 9%: iterate. Under 4%: pivot.", impact: 8, confidence: 5, ease: 7, result: "", verdict: "none" },
+          product: { product: "", businessModel: "" } },
+        { id: "vp2", angle: "Pain-led", message: "Stop paying staff to stare at an empty chair", status: "ruledOut", importance: 3, evidence: 1, scoreWhy: "Reads as blaming the owner.", offer: "", experiment: null, product: { product: "", businessModel: "" } }
+      ] },
+    { id: "icp2", name: "Office managers at multi-site physio clinics", who: "Managers responsible for utilisation across several locations.", pain: "I get blamed for a number I cannot control.", status: "backup", importance: 4, evidence: 2, scoreWhy: "Real pain, but they need sign-off to buy, which slows any test.",
+      valueProps: [
+        { id: "vp3", angle: "Identity-led", message: "Hit your utilisation target without being the one who makes the calls", status: "guess", importance: 3, evidence: 1, scoreWhy: "",
+          offer: "A 20-minute call to see how three clinics like yours refill slots.",
+          experiment: { method: "10 conversations with office managers", passMark: "6 of 10 describe the problem unprompted.", impact: 6, confidence: 4, ease: 4, result: "", verdict: "none" },
+          product: { product: "", businessModel: "" } }
+      ] },
+    { id: "icp3", name: "Solo therapists in private practice", who: "Therapists working alone with a fixed weekly caseload.", pain: "A missed session is income I never get back.", status: "ruledOut", importance: 2, evidence: 4, scoreWhy: "A cancellation fee already covers the loss.", valueProps: [] }
+  ]
+};
+
+(function () {
+  var KEY = 'pmfmap:' + (MAP.id || 'map') + ':' + MAP.version, state = JSON.parse(JSON.stringify(MAP)), asks = {}, edits = {}, sel = null, seq = 0, fresh = null;
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.state) { state = saved.state; asks = saved.asks || {}; edits = saved.edits || {}; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ state: state, asks: asks, edits: edits })); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  // Earlier versions. Before anything is cleared or removed, the map is copied here with the next number. Numbers never repeat, so copies never overwrite each other.
+  var HKEY = 'pmfmap:' + (MAP.id || 'map') + ':versions', hist = { n: 0, list: [] }, undo = null, showVers = false, dlApi = null;
+  try { var h0 = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (h0 && h0.list) hist = h0; } catch (e) {}
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dlApi = d; }, function () {});
+  function snapshot(why) {
+    if (!txt(state.idea) && !state.icps.length) return null;
+    if (state.example && !Object.keys(edits).length) return null;   // the untouched example needs no backup
+    var v = { n: ++hist.n, at: Date.now(), why: why, state: JSON.parse(JSON.stringify(state)), asks: JSON.parse(JSON.stringify(asks)), edits: JSON.parse(JSON.stringify(edits)) };
+    hist.list.unshift(v); hist.list = hist.list.slice(0, 15); try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {} return v;
+  }
+  function restore(v, isUndo) {
+    if (isUndo) { hist.list = hist.list.filter(function (x) { return x.n !== v.n; }); try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {} }
+    else snapshot('Before going back to v' + v.n);
+    state = JSON.parse(JSON.stringify(v.state)); asks = JSON.parse(JSON.stringify(v.asks || {})); edits = JSON.parse(JSON.stringify(v.edits || {})); sel = null; undo = null; save(); render();
+  }
+  function toMd(s, label) {
+    var L = ['# PMF map' + (label ? ', ' + label : ''), '', '## Idea', '', txt(s.idea) || '(empty)', ''];
+    s.icps.forEach(function (i, n) {
+      L.push('## ICP ' + (n + 1) + ': ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', ''); if (txt(i.who)) L.push('- Who: ' + i.who); if (txt(i.pain)) L.push('- Pain: ' + i.pain);
+      L.push('- Risk: ' + risk(i) + '/25 (importance ' + i.importance + '/5, evidence ' + i.evidence + '/5)', '');
+      (i.valueProps || []).forEach(function (v) {
+        L.push('### Value proposition: ' + (v.message || 'Untitled') + ' [' + STATUS[v.status] + ']', ''); if (txt(v.offer)) L.push('- Offer: ' + v.offer);
+        var e = v.experiment, p = v.product || {}; if (e) { L.push('- Experiment: ' + (e.method || 'unnamed')); if (txt(e.passMark)) L.push('- Pass mark: ' + e.passMark); L.push('- ICE: ' + ice(e).toFixed(1) + '/10', '- Verdict: ' + VERDICT[e.verdict] + (txt(e.result) ? '. ' + e.result : '')); }
+        if (txt(p.product)) L.push('- Product: ' + p.product); if (txt(p.businessModel)) L.push('- Business model: ' + p.businessModel); L.push('');
+      });
+    });
+    var clean = JSON.parse(JSON.stringify(s)); delete clean.example;
+    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '');
+    return L.join('\n');
+  }
+  function download(name, text, btn) {
+    if (dlApi) { dlApi.save({ filename: name, data: text }).then(function () { btn.textContent = 'Saved'; }, function (e) { if (!e || e.code !== 'declined') btn.textContent = 'Cannot save here'; }); return; }
+    try { var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), download: name }); document.body.appendChild(a); a.click(); a.remove(); btn.textContent = 'Saved'; } catch (e) { btn.textContent = 'Cannot save here'; }
+  }
+  function when(t) { try { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function vers() {
+    var u = $('vers'); u.hidden = !showVers; u.textContent = ''; if (!showVers) return;
+    function linkBtn(text, fn) { var b = el('button', { type: 'button', className: 'link', text: text }); b.addEventListener('click', function () { fn(b); }); return b; }
+    u.appendChild(el('li', {}, [el('b', { text: 'Now' }), el('span', { text: 'The map on screen' }), linkBtn('Download .md', function (b) { download('pmf-map-v' + (hist.n + 1) + '-current.md', toMd(state, 'current'), b); })]));
+    hist.list.forEach(function (v) {
+      u.appendChild(el('li', {}, [el('b', { text: 'v' + v.n }), el('span', { text: v.why + ' \u00b7 ' + when(v.at) }), linkBtn('Restore', function () { restore(v, false); }), linkBtn('Download .md', function (b) { download('pmf-map-v' + v.n + '.md', toMd(v.state, 'version ' + v.n), b); })]));
+    });
+    if (!hist.list.length) u.appendChild(el('li', {}, [el('span', { text: 'No earlier versions yet. One is kept each time you clear the board or remove a card.' })]));
+  }
+  function el(tag, attrs, kids) { var n = document.createElement(tag); for (var k in attrs || {}) { if (k === 'text') n.textContent = attrs[k]; else if (k in n) n[k] = attrs[k]; else n.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) n.appendChild(c); }); return n; }
+  var STATUS = { guess: 'Guess', chosen: 'Chosen', backup: 'Backup', ruledOut: 'Ruled out' };
+  var VERDICT = { none: 'Not run yet', go: 'Go', iterate: 'Iterate', pivot: 'Pivot' };
+  var ASKS = { research: 'Research it, with a sceptic', valueProps: 'Suggest value propositions', kill: 'Run the kill tests on this message', offer: 'Rewrite the offer', experiment: 'Redesign the experiment', score: 'Propose scores', product: 'Draft the product assumptions' };
+  function newId() { return 'n' + (++seq) + Date.now().toString(36); }
+
+  // Scoring. Risk: how fatal if wrong, times how little we know (1 to 25). ICE: average of impact, confidence, ease (1 to 10).
+  function risk(a) { return a.importance * (6 - a.evidence); }
+  function ice(x) { return Math.round((x.impact + x.confidence + x.ease) / 3 * 10) / 10; }
+  function chip(label, value, key) { var c = el('span', { className: 'chip' + (key ? ' key' : '') }, [document.createTextNode(label + ' '), el('b', { text: String(value) })]); return c; }
+  function level(a) { var r = risk(a), k = r >= 15 ? ['High risk', 'hi'] : r >= 8 ? ['Medium risk', 'mid'] : ['Low risk', 'lo']; return el('span', { className: 'pill r-' + k[1], text: k[0] }); }
+  function riskChips(a) { return [chip('Importance', a.importance + '/5'), chip('Evidence', a.evidence + '/5'), chip('Risk', risk(a) + '/25', true)]; }
+  function iceChips(x) { return [chip('Impact', x.impact), chip('Confidence', x.confidence), chip('Ease', x.ease), chip('ICE', ice(x).toFixed(1) + '/10', true)]; }
+
+  // Every card on the map, with a label Claude can be pointed at.
+  function nodes() {
+    var out = [{ id: 'idea', type: 'idea', label: 'the idea', title: state.idea }];
+    state.icps.forEach(function (i, n) {
+      out.push({ id: i.id, type: 'icp', a: i, label: 'ICP ' + (n + 1), title: i.name || 'Untitled ICP' });
+      (i.valueProps || []).forEach(function (v) {
+        out.push({ id: v.id, type: 'vp', a: v, icp: i, label: 'the value proposition for ICP ' + (n + 1), title: v.message || 'Untitled value proposition' });
+        out.push({ id: v.id + ':o', type: 'offer', a: v, icp: i, label: 'the offer for', title: v.message || 'Untitled value proposition' });
+        out.push({ id: v.id + ':x', type: 'exp', a: v, icp: i, label: 'the experiment for', title: v.message || 'Untitled value proposition' });
+        out.push({ id: v.id + ':p', type: 'product', a: v, icp: i, label: 'the product assumptions behind', title: v.message || 'Untitled value proposition' });
+      });
+    });
+    return out;
+  }
+  function find(id) { return nodes().filter(function (x) { return x.id === id; })[0]; }
+  function unlocked(v) { return (v.experiment && v.experiment.verdict === 'go') || v.productOpen; }
+
+  // Test first: the three riskiest live assumptions. Each shows its risk, and its experiment's ICE when it has one.
+  function first() {
+    var list = $('first'); list.textContent = '';
+    var live = nodes().filter(function (x) { return (x.type === 'icp' || x.type === 'vp') && x.a.status !== 'ruledOut' && !(x.icp && x.icp.status === 'ruledOut') && txt(x.type === 'icp' ? x.a.name : x.a.message); });
+    live.sort(function (x, y) { return risk(y.a) - risk(x.a); });
+    live.slice(0, 3).forEach(function (x) { var e = x.type === 'vp' && x.a.experiment; list.appendChild(el('li', {}, [el('small', { text: x.type === 'icp' ? x.label : 'Value proposition' }), el('b', { text: x.title }), el('span', { className: 'chips' }, [level(x.a), chip('Risk', risk(x.a) + '/25')].concat(e ? [chip('Experiment ICE', ice(e).toFixed(1) + '/10')] : []))])); });
+    $('firstSec').hidden = !live.length;
+  }
+  // First run: three steps, shown until the map has its first value proposition or the founder hides them.
+  function guideDone() { try { return localStorage.getItem('pmfmap:guide') === 'done'; } catch (e) { return false; } }
+  function guide() {
+    var show = !guideDone() && !state.example && !state.icps.some(function (i) { return (i.valueProps || []).length; }); $('guideSec').hidden = !show; if (!show) return;
+    var g = $('guide'), s1 = !!txt(state.idea), s2 = state.icps.length > 0 || Object.keys(asks).length > 0, cur = !s1 ? 0 : !s2 ? 1 : 2; g.textContent = '';
+    [['Describe your idea', 'Click the Idea card and write one line.'], ['Say who it is for', 'Write it yourself, or press Let Claude suggest.'], ['Copy the prompt', 'Paste it into Claude. The map comes back filled in.']].forEach(function (t, i) {
+      g.appendChild(el('li', { className: i < cur ? 'done' : i === cur ? 'cur' : '' }, [el('b', { text: i < cur ? '\u2713' : String(i + 1) }), el('span', { text: t[0] }), el('small', { text: t[1] })])); });
+  }
+  // ----- the map
+  function txt(v) { return String(v || '').trim(); }
+  function queued(id) { return !!asks[id + '|suggest']; }
+  // Tick or untick "Claude suggests" on an empty step. Unticking also unticks everything that depended on it.
+  function setQueued(id, on) {
+    if (on) asks[id + '|suggest'] = 1;
+    else Object.keys(asks).forEach(function (k) { var kid = k.split('|')[0]; if (k.split('|')[1] === 'suggest' && (kid === id || kid.indexOf(id + '>') === 0 || (/:o$/.test(id) && kid === id.replace(/:o$/, ':x') && !txt((find(id) || { a: {} }).a.offer)))) delete asks[k]; });
+    save(); tree(); dock();
+  }
+  function part(cls, text) { return el('span', { className: cls, text: text }); }
+  function content(x) {   // what a filled card shows, by type
+    var a = x.a, e = a && a.experiment;
+    if (x.type === 'idea') return { parts: [part('kind', 'Idea'), part('sub' + (txt(state.idea) ? ' on' : ''), state.idea || 'Start here: describe the idea')] };
+    if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', a.name || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
+    if (x.type === 'vp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', 'Value proposition' + (a.angle ? ' · ' + a.angle : '')), part('ttl', a.message || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
+    if (x.type === 'offer') return { parts: [part('kind', 'Offer'), part('sub on', a.offer)] };
+    if (x.type === 'exp') return { parts: [part('kind', 'Experiment'), part('ttl', e.method || 'Unnamed experiment'), el('span', { className: 'chips' }, [part('pill v-' + e.verdict, VERDICT[e.verdict]), chip('ICE', ice(e).toFixed(1) + '/10')]), e.result ? part('sub on', e.result) : null] };
+    var p = a.product || {};
+    return unlocked(a) ? { parts: [part('kind', 'Product assumptions'), part('sub' + (p.product || p.businessModel ? ' on' : ''), p.product || p.businessModel || 'Open. Nothing written yet.')] } : { cls: 'locked', parts: [part('kind', 'Product assumptions'), part('sub', 'Locked until this experiment gets a Go')] };
+  }
+  function nodeBtn(x) {
+    var c = content(x), b = el('button', { type: 'button', className: 'node ' + (c.cls || '') }, c.parts); b.dataset.id = x.id;
+    if (x.id === sel) b.setAttribute('aria-current', 'true'); b.addEventListener('click', function () { select(x.id); }); return b;
+  }
+  var GROUP = ['g-market', 'g-market', 'g-market', 'g-valid', 'g-valid', 'g-prod'];
+  function li(depth, id, node, kids) { var l = el('li', { className: 'n d' + depth + ' ' + GROUP[depth] + (id && id === fresh ? ' in' : '') }, [node]); if (kids && kids.length) l.appendChild(el('ul', { className: 'kids' }, kids)); return l; }
+  function dead(depth) { return li(depth, null, el('span', { className: 'dead', text: 'Dead end' })); }
+  // An empty step. locked: a reason string, or ''. write: what "Write it" does, or null when there is nothing to write against yet.
+  function slot(id, kind, locked, write) {
+    var q = queued(id), d = el('div', { className: 'node slot' + (locked ? ' off' : '') + (q ? ' q' : '') }, [part('kind', kind)]); d.dataset.id = id;
+    if (locked) { d.appendChild(part('sub', locked)); return d; }
+    d.appendChild(part('sub' + (q ? ' on' : ''), q ? 'Claude will suggest this' : 'Empty'));
+    var acts = el('span', { className: 'acts' });
+    if (write && !q) { var w = el('button', { type: 'button', className: 'mini', text: 'Write it' }); w.addEventListener('click', write); acts.appendChild(w); }
+    var t = el('button', { type: 'button', className: 'mini tog', text: q ? 'Claude suggests' : 'Let Claude suggest' }); t.setAttribute('aria-pressed', String(q));
+    t.addEventListener('click', function () { setQueued(id, !q); }); acts.appendChild(t); d.appendChild(acts);
+    return d;
+  }
+  // When a new card is ticked for Claude, the steps after it can be ticked too, so one prompt can fill a whole branch.
+  function chain(depth, id, kinds) { if (!kinds.length || !queued(id)) return []; var cid = id + '>' + kinds[0][0]; return [li(depth, null, slot(cid, kinds[0][1], '', null), chain(depth + 1, cid, kinds.slice(1)))]; }
+  // Rebuild the whole map without letting the page or the board jump.
+  function tree() {
+    var board = document.querySelector('.board'), keep = [board.scrollLeft, board.scrollTop, window.scrollX, window.scrollY], t = $('tree'), by = {};
+    nodes().forEach(function (x) { by[x.id] = x; });
+    var icpLis = state.icps.map(function (i) {
+      if (i.status === 'ruledOut') return li(1, i.id, nodeBtn(by[i.id]), [dead(2)]);
+      var vpLis = (i.valueProps || []).map(function (v) {
+        if (v.status === 'ruledOut') return li(2, v.id, nodeBtn(by[v.id]), [dead(3)]);
+        var o = v.id + ':o', x = v.id + ':x', hasOffer = !!txt(v.offer);
+        var offer = hasOffer || sel === o ? nodeBtn(by[o]) : slot(o, 'Offer', txt(v.message) ? '' : 'Write the value proposition first', function () { select(o); });
+        var exp = v.experiment ? nodeBtn(by[x]) : slot(x, 'Experiment', hasOffer || queued(o) ? '' : 'Needs an offer first', hasOffer ? function () { v.experiment = { method: '', passMark: '', impact: 5, confidence: 5, ease: 5, result: '', verdict: 'none' }; edits[x] = 1; save(); tree(); select(x); } : null);
+        return li(2, v.id, nodeBtn(by[v.id]), [li(3, null, offer, [li(4, null, exp, v.experiment ? [li(5, null, nodeBtn(by[v.id + ':p']))] : [])])]);
+      });
+      var nv = 'new:vp:' + i.id;
+      vpLis.push(li(2, null, slot(nv, (i.valueProps || []).length ? 'Another value proposition' : 'Value proposition', txt(i.name) ? '' : 'Say who this ICP is first', function () { var v = { id: newId(), angle: '', message: '', status: 'guess', importance: 3, evidence: 1, offer: '', experiment: null, product: { product: '', businessModel: '' } }; i.valueProps = i.valueProps || []; i.valueProps.push(v); edits[v.id] = 1; fresh = v.id; save(); tree(); first(); select(v.id); }), chain(3, nv, [['o', 'Offer'], ['x', 'Experiment']])));
+      return li(1, i.id, nodeBtn(by[i.id]), vpLis);
+    });
+    icpLis.push(li(1, null, slot('new:icp', state.icps.length ? 'Another ICP' : 'Who it is for (ICP)', txt(state.idea) ? '' : 'Describe the idea first', function () { var i = { id: newId(), name: '', who: '', pain: '', status: 'guess', importance: 3, evidence: 1, valueProps: [] }; state.icps.push(i); edits[i.id] = 1; fresh = i.id; save(); tree(); first(); select(i.id); }), chain(2, 'new:icp', [['vp', 'Value proposition'], ['o', 'Offer'], ['x', 'Experiment']])));
+    t.textContent = ''; t.appendChild(li(0, null, nodeBtn(by.idea), icpLis));
+    board.scrollLeft = keep[0]; board.scrollTop = keep[1]; window.scrollTo(keep[2], keep[3]); fresh = null; edges();
+  }
+  // Redraw one card in place (while typing), leaving everything else exactly where it is. If typing just unlocked the next step, redraw the map.
+  var gate = '';
+  function gates() { return [txt(state.idea) ? 1 : 0].concat(state.icps.map(function (i) { return (txt(i.name) ? 1 : 0) + (i.valueProps || []).map(function (v) { return (txt(v.message) ? 1 : 0) + '' + (txt(v.offer) ? 1 : 0); }).join(''); })).join('|'); }
+  function redraw(id) { var x = find(id), old = x && document.querySelector('.node[data-id="' + id + '"]'); if (old && old.tagName === 'BUTTON') old.replaceWith(nodeBtn(x)); }
+  function redrawBranch(id) { var g = gates(); if (g !== gate) { gate = g; tree(); return; } var base = id.split(':')[0]; [base, base + ':o', base + ':x', base + ':p'].forEach(redraw); }
+
+  // ----- the editor panel
+  function touched(id) { edits[id] = 1; undo = null; save(); dock(); }
+  function field(obj, key, label, big, ownerId, live) {
+    var id = 'f-' + ownerId.replace(/\W/g, '') + '-' + key, input = el(big ? 'textarea' : 'input', { id: id, value: obj[key] || '' }); if (!big) input.type = 'text'; else input.rows = big;
+    input.addEventListener('input', function () { obj[key] = input.value; touched(ownerId); redrawBranch(ownerId); if (live !== false) first(); });
+    return el('label', { className: 'f', htmlFor: id, text: label }, [input]);
+  }
+  function slider(obj, key, label, max, ownerId) {
+    var id = 's-' + ownerId.replace(/\W/g, '') + '-' + key, out = el('output', { text: obj[key] + '/' + max }), input = el('input', { type: 'range', id: id, min: '1', max: String(max), step: '1', value: String(obj[key]) });
+    input.addEventListener('input', function () { obj[key] = +input.value; out.textContent = input.value + '/' + max; touched(ownerId); redrawBranch(ownerId); first(); var k = document.querySelector('#editor .key b'); if (k) { var n = find(ownerId); k.textContent = n.type === 'exp' ? ice(n.a.experiment).toFixed(1) + '/10' : risk(n.a) + '/25'; } });
+    return el('label', { className: 'sl', htmlFor: id }, [el('span', { text: label }), input, out]);
+  }
+  function pick(obj, key, label, options, ownerId) {
+    var id = 'p-' + ownerId.replace(/\W/g, '') + '-' + key, s = el('select', { id: id }, Object.keys(options).map(function (o) { return el('option', { value: o, text: options[o], selected: o === obj[key] }); }));
+    s.addEventListener('change', function () { obj[key] = s.value; touched(ownerId); tree(); first(); });
+    return el('label', { className: 'f', htmlFor: id, text: label }, [s]);
+  }
+  function askButtons(id, types) {
+    return el('div', { className: 'asks' }, types.map(function (t) {
+      var k = id + '|' + t, b = el('button', { type: 'button', className: 'ask', text: ASKS[t] }); b.setAttribute('aria-pressed', String(!!asks[k]));
+      b.addEventListener('click', function () { if (asks[k]) delete asks[k]; else asks[k] = 1; b.setAttribute('aria-pressed', String(!!asks[k])); save(); dock(); });
+      return b;
+    }));
+  }
+  function editor() {
+    var ed = $('editor'), x = sel && find(sel);
+    document.body.classList.toggle('editing', !!x); ed.classList.toggle('open', !!x); ed.inert = !x; edges();
+    if (!x) return;                     // keep the old content while the panel slides away
+    ed.textContent = ''; ed.scrollTop = 0;
+    var close = el('button', { type: 'button', className: 'x', text: 'Close' }); close.addEventListener('click', function () { select(null); });
+    var head = { idea: 'The idea', icp: x.label, vp: 'Value proposition', offer: 'Offer', exp: 'Experiment', product: 'Product assumptions' }[x.type];
+    ed.appendChild(el('div', { className: 'ed-head' }, [el('div', {}, [el('p', { className: 'eyebrow', text: x.type === 'idea' || x.type === 'icp' ? 'Market assumption' : x.type === 'vp' ? 'Market assumption \u00b7 for ' + (x.icp.name || 'Untitled ICP') : 'For: ' + (x.a.message || 'Untitled value proposition') }), el('h2', { text: head })]), close]));
+    var a = x.a, kids = [];
+    function scores() { return el('div', { className: 'box' }, [slider(a, 'importance', 'Importance: how fatal if this is wrong', 5, a.id), slider(a, 'evidence', 'Evidence: how much you actually know', 5, a.id), el('span', { className: 'chips' }, [chip('Risk', risk(a) + '/25', true)]), a.scoreWhy ? el('p', { className: 'why', text: 'Claude\u2019s reason: ' + a.scoreWhy }) : null]); }
+    function evidence() {
+      var fs = a.findings || [], words = a.language || []; if (!fs.length && !txt(a.sceptic) && !words.length) return null;
+      var box = el('div', { className: 'box' }, [el('p', { className: 'why', text: 'Evidence Claude found' })]);
+      fs.forEach(function (fd) { var p = el('p', { className: 'ev' }, [document.createTextNode((fd.kind === 'against' ? 'Against: ' : '') + (txt(fd.quote) ? '\u201c' + fd.quote + '\u201d ' : '') + (txt(fd.claim) ? fd.claim + ' ' : ''))]);
+        if (/^https:\/\//.test(fd.url || '')) p.appendChild(el('a', { href: fd.url, target: '_blank', rel: 'noopener noreferrer', text: fd.source || 'source' })); else p.appendChild(el('small', { text: 'not found' })); box.appendChild(p); });
+      if (words.length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Their words: ' }), document.createTextNode(words.map(function (w) { return '\u201c' + w + '\u201d'; }).join(', '))]));
+      if ((a.channels || []).length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Where they are: ' }), document.createTextNode(a.channels.join(', '))]));
+      if (txt(a.sceptic)) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'The sceptic: ' }), document.createTextNode(a.sceptic)]));
+      return box;
+    }
+    if (x.type === 'idea') kids = [field(state, 'idea', 'The idea, in one line', 3, 'idea')];
+    if (x.type === 'icp') kids = [field(a, 'name', 'Who is it for', 0, a.id), field(a, 'who', 'The filters that narrow it', 2, a.id, false), field(a, 'pain', 'The pain, in their words', 2, a.id, false), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['research', 'valueProps', 'score'])];
+    if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care (the message)', 2, a.id), field(a, 'angle', 'Angle', 0, a.id), pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])];
+    if (x.type === 'offer') kids = [field(a, 'offer', 'The offer you will pitch them, in full', 7, x.id, false)].concat(txt(a.offer) ? [askButtons(x.id, ['offer'])] : []);
+    if (x.type === 'exp') {
+      if (!a.experiment) kids = [el('p', { className: 'why', text: 'No experiment yet for this offer.' })];
+      else { var e = a.experiment; kids = [field(e, 'method', 'The experiment: how the offer reaches them', 2, x.id), field(e, 'passMark', 'Pass mark, set before you start', 2, x.id, false),
+        el('div', { className: 'box' }, [slider(e, 'impact', 'Impact', 10, x.id), slider(e, 'confidence', 'Confidence', 10, x.id), slider(e, 'ease', 'Ease', 10, x.id), el('span', { className: 'chips' }, [chip('ICE', ice(e).toFixed(1) + '/10', true)])]),
+        el('div', { className: 'box' }, [field(e, 'result', 'What happened', 2, x.id), pick(e, 'verdict', 'Verdict for this branch', VERDICT, x.id)]),
+        askButtons(x.id, ['experiment', 'score'])]; }
+    }
+    if (x.type === 'product') {
+      if (!unlocked(a)) { var un = el('button', { type: 'button', className: 'x', text: 'Open it anyway' }); un.addEventListener('click', function () { a.productOpen = true; touched(x.id); tree(); editor(); });
+        kids = [el('p', { className: 'why', text: 'Product assumptions come last. They open when this branch\u2019s experiment gets a Go, because there is no point designing a product for a market that has not said yes.' }), un]; }
+      else kids = [field(a.product, 'product', 'Product: how you deliver the value', 3, x.id), field(a.product, 'businessModel', 'Business model: how you keep and capture it', 3, x.id), askButtons(x.id, ['product'])];
+    }
+    kids.forEach(function (k) { if (k) ed.appendChild(k); });
+    if (x.type === 'icp' || x.type === 'vp') { var del = el('button', { type: 'button', className: 'del', text: x.type === 'icp' ? 'Remove this ICP and its branches' : 'Remove this value proposition' });
+      del.addEventListener('click', function () { var kept = snapshot('Removed ' + (x.type === 'icp' ? 'ICP: ' : 'value proposition: ') + brief(x.title, 50)); undo = kept ? { text: (x.type === 'icp' ? 'ICP' : 'Value proposition') + ' removed.', v: kept } : null; var list = x.type === 'icp' ? state.icps : x.icp.valueProps; list.splice(list.indexOf(a), 1); edits['removed ' + x.title] = 1; save(); sel = null; tree(); first(); editor(); dock(); }); ed.appendChild(del); }
+  }
+  // Selecting a card only moves the highlight and the panel. If the card would sit under the panel, the board slides sideways, and nothing else moves.
+  function reveal(id) {
+    var n = document.querySelector('.node[data-id="' + id + '"]'), board = document.querySelector('.board'); if (!n || !window.matchMedia('(min-width: 62rem)').matches) return;
+    var r = n.getBoundingClientRect(), b = board.getBoundingClientRect(), limit = Math.min(b.right, window.innerWidth - $('editor').offsetWidth) - 16, dx = 0;
+    if (r.right > limit) dx = r.right - limit; else if (r.left < b.left + 8) dx = r.left - b.left - 8;
+    if (dx) board.scrollBy({ left: dx, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function select(id) {
+    var was = sel; sel = id;
+    if (was && /:o$/.test(was) && was !== id) tree();
+    [].forEach.call(document.querySelectorAll('.node[aria-current]'), function (n) { n.removeAttribute('aria-current'); });
+    var n = id && document.querySelector('.node[data-id="' + id + '"]'); if (n) n.setAttribute('aria-current', 'true');
+    editor();
+    if (id) { reveal(id); var f = $('editor').querySelector('input[type="text"], textarea'); if (f && !f.value) f.focus({ preventScroll: true }); }
+  }
+
+  // ----- the prompt
+  function brief(t, n) { t = txt(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function mine() {   // what the founder typed since the last rebuild, one line each
+    var out = [];
+    Object.keys(edits).forEach(function (k) {
+      if (k.indexOf('removed ') === 0) { out.push('Removed: ' + k.slice(8)); return; }
+      var x = find(k); if (!x) return; var a = x.a;
+      if (x.type === 'idea' && txt(state.idea)) out.push('The idea: ' + brief(state.idea, 200));
+      if (x.type === 'icp' && txt(a.name)) out.push(x.label + ': ' + a.name + (txt(a.pain) ? '. Pain: "' + brief(a.pain, 160) + '"' : ''));
+      if (x.type === 'vp' && txt(a.message)) out.push('Value proposition for "' + (x.icp.name || 'Untitled ICP') + '": ' + a.message);
+      if (x.type === 'offer' && txt(a.offer)) out.push('Offer for "' + brief(a.message, 60) + '": ' + brief(a.offer, 200));
+      if (x.type === 'exp' && a.experiment) out.push('Experiment for "' + brief(a.message, 60) + '": ' + (a.experiment.method || 'unnamed') + (a.experiment.verdict !== 'none' ? '. Verdict: ' + VERDICT[a.experiment.verdict] + (txt(a.experiment.result) ? ' (' + brief(a.experiment.result, 120) + ')' : '') : ''));
+      if (x.type === 'product' && (txt(a.product.product) || txt(a.product.businessModel))) out.push('Product assumptions for "' + brief(a.message, 60) + '"');
+    });
+    return out;
+  }
+  function fills() {   // the empty steps ticked for Claude, as instructions
+    var out = [], q = queued;
+    if (q('new:icp')) { var more = ['new:icp>vp', 'new:icp>vp>o', 'new:icp>vp>o>x'].filter(q).length, extra = ['a value proposition', 'a value proposition and the offer', 'a value proposition, the offer and the experiment'][more - 1];
+      out.push((state.icps.length ? 'Suggest one more ICP, a different kind of person from the ones on the map.' : 'Suggest three ICPs, each a different kind of person, and say which you would pursue first.') + (extra ? ' For ' + (state.icps.length ? 'it' : 'the one you would pursue first') + ', also suggest ' + extra + '.' : '')); }
+    state.icps.forEach(function (i, n) {
+      var nv = 'new:vp:' + i.id, who = 'ICP ' + (n + 1) + ' "' + (i.name || 'Untitled') + '"';
+      if (q(nv)) { var has = (i.valueProps || []).length, m = [nv + '>o', nv + '>o>x'].filter(q).length;
+        out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
+      (i.valueProps || []).forEach(function (v) {
+        var o = q(v.id + ':o'), x = q(v.id + ':x'), vp = '"' + (v.message || 'Untitled') + '" (' + who + ')';
+        if (o) out.push('Write the offer for the value proposition ' + vp + ': what they get, what it costs them, and what they do next.' + (x ? ' Then design the cheapest experiment that puts that offer in front of real people within two weeks, with a pass mark set in advance.' : ''));
+        else if (x) out.push('Design the cheapest experiment that puts the offer for ' + vp + ' in front of real people within two weeks, with a pass mark set in advance.');
+      });
+    });
+    return out;
+  }
+  function prompt() {
+    var lines = ['Update my PMF map.', ''], todo = fills(), added = mine();
+    Object.keys(asks).forEach(function (k) { var id = k.split('|')[0], t = k.split('|')[1], x = find(id); if (!x || t === 'suggest') return; var what = x.label + ' "' + x.title + '"';
+      todo.push(t === 'research' ? 'Research ' + what + ': find evidence for the pain with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
+        : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why.'
+        : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise something the product does not do. Rewrite it if it fails.'
+        : t === 'offer' ? 'Rewrite the offer for "' + x.title + '": what they get, what it costs them, and what they do next. Plain words, a few sentences.'
+        : t === 'experiment' ? 'Redesign the experiment for "' + x.title + '": the cheapest way to put the offer in front of real people within two weeks, with a pass mark set in advance.'
+        : t === 'product' ? 'Draft the product assumptions behind "' + x.title + '": how the product delivers that value, and how the business keeps and captures it.'
+        : 'Propose scores for ' + what + ' (importance and evidence for the assumption, ICE for its experiment), each with a one-line reason.'); });
+    if (added.length) { lines.push('New from me since your last version:'); added.forEach(function (t) { lines.push('- ' + t); }); lines.push(''); }
+    lines.push('What I want you to do:'); (todo.length ? todo : ['Save my edits.']).forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
+    lines.push(((todo.length || 1) + 1) + '. Rebuild the playground from the updated map and tell me in three lines what changed.', '');
+    lines.push('Fill in only what I asked for. Leave every other card exactly as it is, including my wording, scores and results. Steps I did not ask for stay empty.', '');
+    lines.push('The map as it stands now, with my edits (save it as pmf/map.json before you start):');
+    var clean = JSON.parse(JSON.stringify(state)); delete clean.example; delete clean.method;
+    lines.push('```json', JSON.stringify(clean, null, 1), '```');
+    return lines.join('\n');
+  }
+  // The step that naturally follows what the founder just wrote, if it is still empty and not yet ticked.
+  function nextSteps() {
+    var out = [];
+    Object.keys(edits).forEach(function (k) { var x = find(k); if (!x) return; var a = x.a, id = null;
+      if (x.type === 'idea' && txt(state.idea) && !state.icps.length) id = 'new:icp';
+      if (x.type === 'icp' && txt(a.name) && a.status !== 'ruledOut' && !(a.valueProps || []).length) id = 'new:vp:' + a.id;
+      if (x.type === 'vp' && txt(a.message) && a.status !== 'ruledOut' && !txt(a.offer)) id = a.id + ':o';
+      if (x.type === 'offer' && txt(a.offer) && !a.experiment) id = a.id + ':x';
+      if (id && !queued(id) && out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function tools() {
+    var t = $('tools'); t.textContent = '';
+    function linkBtn(text, fn) { var b = el('button', { type: 'button', className: 'link', text: text }); b.addEventListener('click', fn); t.appendChild(b); return b; }
+    var empty = !txt(state.idea) && !state.icps.length;
+    if (undo) { t.appendChild(document.createTextNode(undo.text)); linkBtn('Undo', function () { restore(undo.v, true); }); }
+    else if (empty) t.appendChild(document.createTextNode('Start with the idea. Each step opens when the one before it has something in it.'));
+    else t.appendChild(document.createTextNode((state.example ? 'This is an example. ' : '') + (boardEl.classList.contains('pan') ? 'Click a card to edit. Drag the map to move it.' : 'Click a card to edit.')));
+    if (empty) linkBtn('Load the example', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); state.id = MAP.id; state.version = MAP.version; asks = {}; edits = {}; sel = null; undo = null; save(); render(); });
+    // No "are you sure": the board is copied to a numbered version first, and Undo sits right here.
+    else linkBtn('Start from scratch', function () { var kept = snapshot('Cleared the board'); state = { id: MAP.id, version: MAP.version, idea: '', icps: [] }; asks = {}; edits = {}; sel = null; save(); render(); undo = kept ? { text: 'Board cleared. Kept as v' + kept.n + '.', v: kept } : null; select('idea'); tools(); });
+    linkBtn('Versions' + (hist.list.length ? ' (' + hist.list.length + ')' : ''), function () { showVers = !showVers; vers(); }).setAttribute('aria-expanded', String(showVers));
+    vers();
+  }
+  // Moving the map: no scrollbar. Drag the background with a mouse (touch and trackpads pan natively); the edges fade where there is more to see.
+  var boardEl = document.querySelector('.board'), pan = null;
+  function edges() { var max = boardEl.scrollWidth - boardEl.clientWidth, was = boardEl.classList.contains('pan'); boardEl.style.setProperty('--fl', boardEl.scrollLeft > 2 ? '2.5rem' : '0px'); boardEl.style.setProperty('--fr', boardEl.scrollLeft < max - 2 ? '2.5rem' : '0px'); boardEl.classList.toggle('pan', max > 2); return was !== (max > 2); }
+  boardEl.addEventListener('scroll', edges, { passive: true });
+  boardEl.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' || e.button !== 0 || !boardEl.classList.contains('pan') || e.target.closest('.node, button, input, textarea, select')) return; pan = { x: e.clientX, left: boardEl.scrollLeft, id: e.pointerId }; try { boardEl.setPointerCapture(e.pointerId); } catch (err) {} boardEl.classList.add('drag'); e.preventDefault(); });
+  boardEl.addEventListener('pointermove', function (e) { if (pan && e.pointerId === pan.id) boardEl.scrollLeft = pan.left - (e.clientX - pan.x); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { boardEl.addEventListener(n, function () { pan = null; boardEl.classList.remove('drag'); }); });
+  function dock() {
+    var a = Object.keys(asks).length, e = mine().length, nx = nextSteps(), btn = $('next');
+    $('dockMsg').textContent = !a && !e ? 'Fill in a card or tick a step for Claude. The prompt builds itself.' : [e ? e + (e === 1 ? ' new input' : ' new inputs') : '', a ? a + (a === 1 ? ' request' : ' requests') + ' for Claude' : ''].filter(Boolean).join(' and ') + '.';
+    btn.hidden = !nx.length; btn.textContent = 'Let Claude suggest the next step' + (nx.length > 1 ? 's (' + nx.length + ')' : '');
+    btn.onclick = function () { nx.forEach(function (id) { asks[id + '|suggest'] = 1; }); save(); tree(); dock(); };
+    $('prompt').textContent = prompt(); tools(); guide(); if (typeof dockSize === 'function') dockSize();
+  }
+  function dockSize() { document.documentElement.style.setProperty('--dock-h', document.querySelector('.dock').offsetHeight + 'px'); }
+  function render() { $('tag').textContent = state.example ? 'example data' : 'your map'; gate = gates(); tree(); first(); editor(); dock(); dockSize(); }
+
+  $('guideX').addEventListener('click', function () { try { localStorage.setItem('pmfmap:guide', 'done'); } catch (e) {} $('guideSec').hidden = true; });
+  window.addEventListener('resize', function () { dockSize(); if (edges()) tools(); });
+  $('peek').addEventListener('click', function () { var p = $('prompt'); p.hidden = !p.hidden; setTimeout(dockSize, 0); $('peek').setAttribute('aria-expanded', String(!p.hidden)); $('peek').textContent = p.hidden ? 'Show the prompt' : 'Hide the prompt'; });
+  $('copy').addEventListener('click', function () {
+    var text = prompt(), btn = $('copy');
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = 'Copied. Paste it into Claude'; if (!state.example) { try { localStorage.setItem('pmfmap:guide', 'done'); } catch (e) {} } setTimeout(function () { btn.textContent = 'Copy prompt'; }, 2600); }, function () {
+      var p = $('prompt'); p.hidden = false; var r = document.createRange(); r.selectNodeContents(p); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Select all and copy';
+    });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel) select(null); });
+  render();
+})();
+</script>
+</body>
+</html>

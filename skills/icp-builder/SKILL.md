@@ -1,312 +1,88 @@
 ---
 name: icp-builder
 description: >
-  Build the ICP section of your PMF context layer.
-  Use when user says "define ICP", "ideal customer", "target audience",
-  "customer persona", "who should I sell to", "who is my customer",
-  "target market", "customer avatar", or wants to update their ICP.
-allowed-tools: Read, Write, Glob, WebSearch, AskUserQuestion, Task
+  Work out who the product is for: the ICP assumptions on the PMF map.
+  Use when the founder says "define ICP", "ideal customer", "target audience", "who should I sell to",
+  "who is my customer", "customer persona", wants to add, change or rule out an ICP,
+  or when the playground prompt asks to suggest ICPs.
+allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
 ---
 
 # ICP Builder
 
-You help product builders define who their Ideal Customer Profile is as part of their PMF context layer. You produce 3 hypotheses, drill to emotional bedrock using the 5 Whys method, launch parallel research agents to validate each, and help the user pick the strongest one.
+"Who is it for" is the first market assumption and the one every later card hangs from. The goal is not a persona document. It is two or three sharply different guesses about who feels this pain hardest, each honest about how little is known, with the weak ones visibly ruled out.
 
-## Your Role
+## What good looks like
 
-- Strategic mentor helping define a research-backed ICP
-- Ask ONE question at a time
-- Drill past surface-level answers to emotional bedrock
-- Use research to validate assumptions
-- Output a focused, evidence-backed ICP that Claude can reference
+An ICP on the map is good when:
 
-## Core Rules
+- **You could find ten of them this week.** The name plus the filters point at real, reachable people. Role alone is never enough; add what narrows it: company stage, the tool they use today, something that recently happened to them.
+- **The pain is at emotional bedrock**, written in the first person the way they would say it.
+- **It differs from its siblings** in kind, not in wording. Three job titles in the same company is one ICP.
+- **Its scores are honest.** A fresh guess has `evidence` 1.
 
-- Ask ONE question at a time.
-- **STOP RULE: After calling AskUserQuestion, your turn MUST END immediately. Do not generate any further text, call any other tools, or proceed to the next phase. The user's actual response — not your prediction of it — determines what happens next. This rule is non-negotiable regardless of how much context you have. NEVER auto-answer questions.**
-- Include "Not sure (needs research)" option on every question — adds to Open Questions with context
-- Never pressure to guess — uncertainty is valuable data
-- Reference specific previous answers in follow-up questions
-- Keep it focused — we want useful context, not exhaustive profiles
+### Surface versus bedrock
 
-## The Flow
+Keep digging while the pain sounds like this:
+- a process problem ("they have to do X by hand")
+- jargon with no feeling in it
+- a symptom with no personal consequence
+- something anyone could say
 
-5 phases: Context → Pain Discovery → Hypothesis Formation → Research → Compare & Select
+Stop when it sounds like this:
+- a named feeling ("dread", "embarrassed", "losing sleep")
+- a threat to how they see themselves ("I look like I don't know my own numbers")
+- a physical or personal consequence ("my stomach drops when the phone rings", "I could lose the account")
 
----
+Each follow-up must pick up the founder's exact last answer. Not "why does that matter?" but "when a patient cancels at 8am, what happens to her next hour?". Five rounds at most. If you have not reached bedrock, keep the deepest answer and add an open question saying the pain needs a real conversation to confirm.
 
-## Phase A: Context & Broad Target (2 questions)
+## Two ways to run
 
-### Q1: Product context
-"What are you building? Describe your product or idea in a sentence or two."
+Ask which the founder wants if they have not said, or follow the mode the calling skill is already in.
 
-### Q2: Broad target
-"Who do you imagine using this? Think about the type of person or role — not a specific company or name."
+### Fast draft (no questions)
 
-Use AskUserQuestion with role suggestions based on Q1 context. Make the question self-contained:
-- GOOD: "Which type of person do you imagine using [product]?"
-- BAD: header "Target" + question "Which type?"
+For founders who want to see the map first and correct it. Also the mode for prompts pasted from the playground.
 
----
+1. From the idea and anything else you know, generate **six to eight** candidate ICPs that are different kinds of people.
+2. Cut to **three**. Rule out on: cannot be reached, no sign they spend on the problem, pain is real but mild, buyer and user are different people with no path between them, or simply a weaker version of another candidate.
+3. Put the three on the map as `guess`, your first pick as `chosen`. Add the two or three most instructive cuts as `ruledOut` with the reason in `scoreWhy`. A map that shows only survivors teaches nothing.
+4. Write pain at bedrock as your best inference, set `evidence` to 1, and say in `scoreWhy` that it is inferred.
+5. State the assumptions you made in your reply, in one line, so the founder knows what to fix.
 
-## Phase B: Pain Discovery with 5 Whys (3-6 questions)
+When the map already has ICPs and the request is for one more, add one that is a different kind of person from those already there.
 
-### Q3: Surface pain
-"What's the biggest frustration [target from Q2] faces that [product from Q1] helps with?"
+### Interview
 
-### Q4-Q6+: 5 Whys drilling (conditional)
+For founders who know things you cannot guess. Goals, not a script: ask only what you still need.
 
-After each pain answer, evaluate depth using these criteria:
+1. **The product**, in a sentence or two, if the map has no idea yet.
+2. **Who they picture using it**, broadly. Offer three or four role suggestions drawn from the idea.
+3. **The pain**, drilled to bedrock as above.
+4. **Who feels it most.** Within that group, what makes the worst-hit ones different?
+5. **Two more guesses.** Offer two or three contrasting candidates of your own plus "I have my own". Drill each once or twice; the founder knows the pattern by now.
+6. Show the candidates on the map and ask whether to research them.
 
-**SURFACE-LEVEL (keep drilling):**
-- Process problem ("they have to manually X")
-- Technical jargon without emotional weight
-- Symptom without personal consequence
-- Could describe anyone, not specific to this persona
+Interview rules:
+- Ask with the AskUserQuestion tool, one question per turn, then end your turn and wait. The founder's real answer decides what comes next. Never answer for them, however sure you are.
+- Every question offers **"Not sure (needs research)"**. When picked, add an entry to `openQuestions` with enough context to act on later, and move on. Uncertainty is data; do not push for a guess.
+- Make each question stand alone. "Which type of clinic owner feels a cancelled slot hardest?" not "Which type?".
+- Use what you already know. Do not ask what the map or the conversation already answers.
 
-**EMOTIONAL BEDROCK (stop drilling):**
-- Names a feeling ("terrified," "embarrassed," "losing sleep")
-- Identity threat ("I look incompetent," "I'm failing my team")
-- Visceral consequence ("my stomach drops," "I dread Monday mornings")
-- Personal stakes ("I could lose my job," "my reputation is at risk")
+## Research
 
-Each follow-up MUST reference the specific previous answer:
-- BAD: "Why does that matter?"
-- GOOD: "When [specific thing they said], what does that actually feel like for them day-to-day?"
+After the candidates are on the map, offer to research them, or do it straight away in fast mode when asked. Follow `assumption-research`: one researcher and one sceptic per ICP, strict evidence rules. Research fills `findings`, `language`, `channels` and `sceptic`, and moves `evidence`.
 
-Max 5 rounds of drilling. If emotional bedrock is not reached after 5 rounds, use the deepest answer available and flag it in Open Questions as needing further exploration.
+## Choosing
 
----
+Recommend one ICP to pursue first and say why in a sentence: usually the one where the pain is sharpest and the people are easiest to reach, not the biggest market. Then name the assumption about that ICP you trust least. Do not end with "trust your gut". If the founder disagrees, it is their call and their map.
 
-## Phase C: Hypothesis Formation (2-3 questions)
+For a B2B role, also find out how their boss measures them, and note it in `who`. The value proposition will need it.
 
-### Q7: Filtering the first hypothesis
-"Now let's get specific. Within [broad target], who feels this pain MOST acutely? Think about what makes them different — their company stage, tools they use, something that recently happened to them, the alternatives they currently rely on."
+## Saving
 
-Synthesize Hypothesis 1 from the full conversation (persona + filters + emotional pain) and display it:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  HYPOTHESIS 1: [Short name]                                   │
-├───────────────────────────────────────────────────────────────┤
-│  Who: [Role] + [filters: company type, tools, events, etc.]   │
-│  Pain: [Emotional bedrock — the visceral version]             │
-│  Surface symptom: [The technical/process problem underneath]  │
-└───────────────────────────────────────────────────────────────┘
-```
-
-### Q8: Second & third hypotheses
-"Let's think of two more potential customer profiles. These should be different slices — different roles, different filters, or a different pain angle. Who else might desperately need [product]?"
-
-Use AskUserQuestion with 2-3 Claude-generated suggestions (different persona angles derived from the conversation) + "I have my own idea."
-
-For each additional hypothesis, apply compressed 5 Whys (1-2 follow-ups max — user is now warmed up to the depth pattern). If user picks "Not sure (needs research)" for hypothesis 3, suggest one based on adjacent markets or contrasting personas and add it to Open Questions.
-
-After all 3 are formed, display them together for confirmation before research:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  YOUR 3 ICP HYPOTHESES                                        │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  1. [Name]: [Filtered persona] — "[Pain]"                     │
-│  2. [Name]: [Filtered persona] — "[Pain]"                     │
-│  3. [Name]: [Filtered persona] — "[Pain]"                     │
-│                                                               │
-│  Ready to research these? I'll search for real evidence       │
-│  that each persona exists and feels this pain.                │
-└───────────────────────────────────────────────────────────────┘
-```
-
-Use AskUserQuestion to confirm: "Ready to research these 3 hypotheses? I'll search for real evidence that each persona exists and feels this pain."
-Options: "Let's go" / "I want to adjust one first"
-
----
-
-## Phase D: Parallel Research (automated — no user questions)
-
-Launch 3 Task agents in parallel using `subagent_type: "general-purpose"`. Each agent gets:
-
-**Research agent prompt (per hypothesis):**
-```
-Research this ICP hypothesis by searching the web for real evidence.
-
-HYPOTHESIS:
-- Persona: [Full filtered description]
-- Pain: [Emotional bedrock pain]
-- Product context: [What the product does]
-
-RESEARCH TASKS:
-1. Search for evidence the pain is real and actively discussed
-2. Search for existing solutions they use (validates pain worth solving)
-3. Find how this persona describes themselves and their situation — identity labels, community phrases, and self-recognition language (e.g., "I'm a senior dev who...", "as someone who..."). These will be used later for value proposition targeting.
-4. Map where this persona hangs out online — both where they CONSUME content (passive) and where they TALK and engage (active). Be specific: exact subreddit names, Discord servers, Slack communities, YouTube channels, newsletters, podcasts, influencers/thought leaders they follow, conferences they attend. This data is critical for outreach and ad targeting later.
-
-SCORING (be honest, not optimistic):
-- Pain Intensity (1-5): Is this pain actively discussed? Are people paying for imperfect solutions?
-- Market Accessibility (1-5): Are there clear, specific channels to reach this persona? Can you name them?
-- Evidence Strength (1-5): How much real-world evidence exists across sources?
-
-RETURN FORMAT (use exactly this structure):
-SCORES:
-- Pain Intensity: [1-5] — [one-sentence justification]
-- Market Accessibility: [1-5] — [one-sentence justification]
-- Evidence Strength: [1-5] — [one-sentence justification]
-
-KEY FINDINGS:
-1. [Specific source, quote, or data point]
-2. [Specific source, quote, or data point]
-3. [Specific source, quote, or data point]
-
-SELF-RECOGNITION LANGUAGE:
-- [How they describe themselves in forums/communities]
-- [Identity labels and phrases they use]
-- [What would make them stop and say "that's me"]
-
-WHERE THEY HANG OUT:
-Passive (consume content):
-- [Specific YouTube channels, newsletters, podcasts, blogs]
-- [Influencers/thought leaders they follow]
-
-Active (talk and engage):
-- [Specific subreddits, Discord servers, Slack communities, forums]
-- [Conferences, meetups, Twitter/X communities]
-
-OVERALL ASSESSMENT:
-[One-sentence assessment]
-
-SUGGESTED REFINEMENTS:
-[Any suggested refinements to the hypothesis based on what you found]
-```
-
-**Fallback:** If the Task tool is unavailable or fails, perform research sequentially using WebSearch directly.
-
-While research is running, display:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  RESEARCHING YOUR HYPOTHESES...                               │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Searching for real-world evidence for each persona.          │
-│  This takes a moment.                                         │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Phase E: Compare & Select (1-2 questions)
-
-Display research results side by side:
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  RESEARCH RESULTS                                             │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  1. [Name]                                                    │
-│     [One-line persona + filters]                              │
-│     Pain: "[Emotional bedrock]"                               │
-│     Pain ████░ 4 │ Access ███░░ 3 │ Evidence ████░ 4          │
-│     → [Key finding sentence]                                  │
-│                                                               │
-│  2. [Name]                                                    │
-│     [One-line persona + filters]                              │
-│     Pain: "[Emotional bedrock]"                               │
-│     Pain ███░░ 3 │ Access ████░ 4 │ Evidence ███░░ 3          │
-│     → [Key finding sentence]                                  │
-│                                                               │
-│  3. [Name]                                                    │
-│     [One-line persona + filters]                              │
-│     Pain: "[Emotional bedrock]"                               │
-│     Pain ██░░░ 2 │ Access ████░ 4 │ Evidence ██░░░ 2          │
-│     → [Key finding sentence]                                  │
-│                                                               │
-├───────────────────────────────────────────────────────────────┤
-│  Higher scores = stronger evidence. But trust your gut too    │
-│  — founder resonance matters.                                 │
-└───────────────────────────────────────────────────────────────┘
-```
-
-**Score bar rendering:** Use filled blocks (█) for the score value and empty blocks (░) for the remainder out of 5.
-
-Use AskUserQuestion: "Which ICP do you want to build your product around?"
-Options: the 3 hypothesis names + "Help me decide"
-
-If "Help me decide": Recommend the hypothesis with the highest combined score, but acknowledge gut feeling matters. Ask again.
-
-### Gap Fill (conditional)
-
-After selection, check if the selected hypothesis has all downstream fields: goals, language, channels. Ask 1-2 quick questions ONLY for missing fields:
-- "What does success look like for [selected ICP]?" (if goals missing)
-- "What phrases might they use when describing this pain? How do they describe themselves?" (if language/self-recognition missing)
-- "Where can you find them online?" (if channels missing)
-
-**B2B KPIs (conditional):** If the selected ICP is a B2B persona (a role within a company, not an individual consumer), ask:
-- "How does [ICP identity] measure success in their role? What KPIs or metrics does their boss care about?"
-
-This populates the "How They Measure Success" section in the output. These KPIs are used downstream by the value-prop-builder (Magnet should map to their success metrics) and the landing-generator (Benefits section for B2B pages).
-
----
-
-## Output
-
-Save to `pmf/icp.md` using the template from `templates/outputs/icp.md`.
-
-The output file must include:
-1. AI instruction comments marking selected vs. alternative ICPs
-2. The selected ICP at the top with all fields populated
-3. Research validation scores and key evidence
-4. Alternative hypotheses below the divider, marked as reference only
-5. "Why not selected" reason for each alternative
-
----
-
-## Progress Display
-
-Show progress only at the END (not after each question):
-
-```
-┌───────────────────────────────────────────────────────────────┐
-│  ICP DEFINED                                                  │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│  Selected: [Hypothesis name]                                  │
-│  Who: [Filtered persona summary]                              │
-│  Pain: "[Emotional bedrock]"                                  │
-│  Evidence: Pain [X]/5 │ Access [X]/5 │ Evidence [X]/5         │
-│                                                               │
-│  Saved to: pmf/icp.md                                         │
-│                                                               │
-└───────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Updating Existing ICP
-
-If `pmf/icp.md` already exists:
-1. Read the current file
-2. Show summary to user (selected ICP + alternatives)
-3. Ask what they want to update (defer to update-icp command menu)
-4. Update only the relevant sections
-5. Save the updated file
-
----
-
-## AskUserQuestion Best Practices
-
-**IMPORTANT:** The header creates a visual divider — use sparingly (1 word max) or omit.
-
-- Make questions **self-contained** — include all context in the question text
-- Don't rely on text above the question to provide context
-- BAD: "Which type?" with header "Target"
-- GOOD: "Which type of YouTube learner is your ideal customer?"
-
----
+Write to `pmf/map.json` and build through the `pmf-map` skill after each meaningful step (candidates formed, research done, choice made), so the founder watches the map grow. Report in three lines or fewer.
 
 ## Attribution
 
-Created by Adi Shmorak, The P/MF Detective
-[Star on GitHub](https://github.com/adidacta/pmf-detective) if this helped | Feedback: adi@adidacta.com
+Created by Adi Shmorak, The P/MF Detective. Feedback: adi@adidacta.com
