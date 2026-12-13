@@ -223,8 +223,8 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
   </section>
 
   <footer class="foot">
-    <p>PMF Detective by <a href="https://adidacta.com/?ref=pmf-map" target="_blank" rel="noopener">Adidacta</a>. Method by Adi Shmorak, The P/MF Detective.</p>
-    <p>&copy; <span id="year">2026</span> Adidacta. All rights reserved.</p>
+    <p>PMF Detective, created by Adi Shmorak, The P/MF Detective, at <a href="https://adidacta.com/?ref=pmf-map" target="_blank" rel="noopener">Adidacta</a>.</p>
+    <p>&copy; <span id="year">2026</span> Adi Shmorak. Free to use under the MIT licence.</p>
   </footer>
 </main>
 
@@ -299,7 +299,7 @@ var EXAMPLE = {
       });
     });
     var clean = JSON.parse(JSON.stringify(s)); delete clean.example;
-    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '', '---', '', 'Made with PMF Detective by Adidacta: https://adidacta.com', '');
+    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '', '---', '', 'Made with PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '');
     return L.join('\n');
   }
   function download(name, text, btn) {
