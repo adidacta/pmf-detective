@@ -28,6 +28,8 @@ h2 { font: 900 1.35rem/1 var(--display); text-transform: uppercase; letter-spaci
 .top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: end; justify-content: space-between; }
 .top > div { display: grid; gap: .3rem; min-width: 0; }
 .hint { margin: 0; font-size: .82rem; color: var(--muted); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.5rem; border-top: 1px solid var(--line); padding-top: .9rem; font-size: .78rem; color: var(--muted); }
+.foot p { margin: 0; } .foot a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } .foot a:hover { text-decoration-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 section { display: grid; gap: .6rem; }
 .sec-head { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; }
@@ -219,6 +221,11 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
       </div>
     </div>
   </section>
+
+  <footer class="foot">
+    <p>PMF Detective by <a href="https://adidacta.com/?ref=pmf-map" target="_blank" rel="noopener">Adidacta</a>. Method by Adi Shmorak, The P/MF Detective.</p>
+    <p>&copy; <span id="year">2026</span> Adidacta. All rights reserved.</p>
+  </footer>
 </main>
 
 <aside class="editor" id="editor" inert aria-label="Edit the selected card"></aside>
@@ -292,7 +299,7 @@ var EXAMPLE = {
       });
     });
     var clean = JSON.parse(JSON.stringify(s)); delete clean.example;
-    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '');
+    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '', '---', '', 'Made with PMF Detective by Adidacta: https://adidacta.com', '');
     return L.join('\n');
   }
   function download(name, text, btn) {
@@ -613,6 +620,7 @@ var EXAMPLE = {
   function render() { $('tag').textContent = state.example ? 'example data' : 'your map'; gate = gates(); tree(); first(); editor(); dock(); dockSize(); }
 
   $('guideX').addEventListener('click', function () { try { localStorage.setItem('pmfmap:guide', 'done'); } catch (e) {} $('guideSec').hidden = true; });
+  $('year').textContent = String(new Date().getFullYear());
   window.addEventListener('resize', function () { dockSize(); if (edges()) tools(); });
   $('peek').addEventListener('click', function () { var p = $('prompt'); p.hidden = !p.hidden; setTimeout(dockSize, 0); $('peek').setAttribute('aria-expanded', String(!p.hidden)); $('peek').textContent = p.hidden ? 'Show the prompt' : 'Hide the prompt'; });
   $('copy').addEventListener('click', function () {
