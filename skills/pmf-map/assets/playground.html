@@ -312,7 +312,7 @@ var EXAMPLE = {
   function risk(a) { return a.importance * (6 - a.evidence); }
   function ice(x) { return Math.round((x.impact + x.confidence + x.ease) / 3 * 10) / 10; }
   function chip(label, value, key) { var c = el('span', { className: 'chip' + (key ? ' key' : '') }, [document.createTextNode(label + ' '), el('b', { text: String(value) })]); return c; }
-  function level(a) { var r = risk(a), k = r >= 15 ? ['High risk', 'hi'] : r >= 8 ? ['Medium risk', 'mid'] : ['Low risk', 'lo']; return el('span', { className: 'pill r-' + k[1], text: k[0] }); }
+  function level(a) { var r = risk(a), k = r >= 20 ? ['High risk', 'hi'] : r >= 10 ? ['Medium risk', 'mid'] : ['Low risk', 'lo']; return el('span', { className: 'pill r-' + k[1], text: k[0] }); }
   function riskChips(a) { return [chip('Importance', a.importance + '/5'), chip('Evidence', a.evidence + '/5'), chip('Risk', risk(a) + '/25', true)]; }
   function iceChips(x) { return [chip('Impact', x.impact), chip('Confidence', x.confidence), chip('Ease', x.ease), chip('ICE', ice(x).toFixed(1) + '/10', true)]; }
 
@@ -454,7 +454,7 @@ var EXAMPLE = {
       var fs = a.findings || [], words = a.language || []; if (!fs.length && !txt(a.sceptic) && !words.length) return null;
       var box = el('div', { className: 'box' }, [el('p', { className: 'why', text: 'Evidence Claude found' })]);
       fs.forEach(function (fd) { var p = el('p', { className: 'ev' }, [document.createTextNode((fd.kind === 'against' ? 'Against: ' : '') + (txt(fd.quote) ? '\u201c' + fd.quote + '\u201d ' : '') + (txt(fd.claim) ? fd.claim + ' ' : ''))]);
-        if (/^https:\/\//.test(fd.url || '')) p.appendChild(el('a', { href: fd.url, target: '_blank', rel: 'noopener noreferrer', text: fd.source || 'source' })); else p.appendChild(el('small', { text: 'not found' })); box.appendChild(p); });
+        if (/^https:\/\//.test(fd.url || '')) p.appendChild(el('a', { href: fd.url, target: '_blank', rel: 'noopener noreferrer', text: fd.source || 'source' })); else p.appendChild(el('small', { text: txt(fd.source) ? '(' + fd.source + ')' : '(not found)' })); box.appendChild(p); });
       if (words.length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Their words: ' }), document.createTextNode(words.map(function (w) { return '\u201c' + w + '\u201d'; }).join(', '))]));
       if ((a.channels || []).length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Where they are: ' }), document.createTextNode(a.channels.join(', '))]));
       if (txt(a.sceptic)) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'The sceptic: ' }), document.createTextNode(a.sceptic)]));

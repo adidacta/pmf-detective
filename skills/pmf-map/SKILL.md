@@ -52,7 +52,7 @@ You never write version numbers, history files, the playground or the documents 
 After every build, the founder should be looking at the new map without doing anything.
 
 - **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same.
-- **Otherwise (a terminal):** run the build with `--open`. If the script reports it could not open a browser, give the founder the file path in one line.
+- **Otherwise (a terminal):** run the build with `--open`. The script can ask the system to open a browser but cannot tell whether one appeared, so the first time, give the founder the file path in one line as well. In a remote or headless session nothing will open: say so and give the path.
 
 The first time the playground appears, say in two lines what it is for: they can fill in cards there and press **Copy prompt** to send their changes back to you, or simply keep talking to you here. Do not explain the page beyond that. It has its own three-step guide.
 
@@ -76,7 +76,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
       "importance": 5,
       "evidence": 2,
       "scoreWhy": "One line: why these scores. For ruledOut: why it was ruled out.",
-      "findings": [{ "quote": "exact words", "claim": "what it shows", "source": "where", "url": "https://…", "kind": "for | against" }],
+      "findings": [{ "quote": "exact words", "claim": "what it shows", "source": "where it came from", "url": "https://… (omit for the founder's own data)", "kind": "for | against" }],
       "language": ["phrases they use about the pain or themselves"],
       "channels": ["where they can be reached, named precisely"],
       "sceptic": "The strongest case against this ICP, in one or two lines",
@@ -102,7 +102,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
 **Scores.** You propose, the founder overrides.
 - `importance` (1 to 5): how fatal it is if this assumption is wrong.
 - `evidence` (1 to 5): how much is actually known. 1 is a hunch, 3 is several independent sources, 5 is observed behaviour or money changing hands.
-- The page shows risk as importance × (6 − evidence). Never store a risk number.
+- The page shows risk as importance × (6 − evidence): High at 20 and over, Medium from 10 to 19, Low below 10. Never store a risk number.
 - `impact`, `confidence`, `ease` (1 to 10) rate an experiment, not a belief.
 - Every score you set comes with a `scoreWhy`. A score without a reason is noise.
 

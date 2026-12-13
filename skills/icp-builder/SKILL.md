@@ -36,6 +36,17 @@ Stop when it sounds like this:
 
 Each follow-up must pick up the founder's exact last answer. Not "why does that matter?" but "when a patient cancels at 8am, what happens to her next hour?". Five rounds at most. If you have not reached bedrock, keep the deepest answer and add an open question saying the pain needs a real conversation to confirm.
 
+### When someone stands between the product and the customer
+
+Many products reach their customer through someone else: a coach, a reseller, an employer, a marketplace. That is two assumptions, and they go on the map as two branches:
+
+- the **customer** branch: who the product must serve, and who decides to keep paying
+- the **channel** branch: who brings them, named as the channel in `who`, with their own pain and their own reason to say yes
+
+Do not fold them into one card ("owners, sold through coaches"): a card that bundles a customer, a price and a channel cannot be tested, because a failed test will not say which part failed. If the founder brings such a bundle, keep it on the map as they wrote it and add the separate branches beside it.
+
+Test the customer branch first unless there is no way to reach the customer without the channel. A channel that works delivers people to an offer; it cannot make them want it. The "cut to three" below applies to each side separately.
+
 ## Two ways to run
 
 Ask which the founder wants if they have not said, or follow the mode the calling skill is already in.
@@ -44,7 +55,7 @@ Ask which the founder wants if they have not said, or follow the mode the callin
 
 For founders who want to see the map first and correct it. Also the mode for prompts pasted from the playground.
 
-1. From the idea and anything else you know, generate **six to eight** candidate ICPs that are different kinds of people.
+1. From the idea and anything else you know, generate **six to eight** candidate ICPs that are different kinds of people. If the founder has given you a brief, call notes or sales data, start there: the segments that have actually bought or stalled are candidates before any you invent, and what happened to them goes on the card as findings (see `assumption-research`).
 2. Cut to **three**. Rule out on: cannot be reached, no sign they spend on the problem, pain is real but mild, buyer and user are different people with no path between them, or simply a weaker version of another candidate.
 3. Put the three on the map as `guess`, your first pick as `chosen`. Add the two or three most instructive cuts as `ruledOut` with the reason in `scoreWhy`. A map that shows only survivors teaches nothing.
 4. Write pain at bedrock as your best inference, set `evidence` to 1, and say in `scoreWhy` that it is inferred.

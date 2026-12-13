@@ -30,6 +30,8 @@ Before any question, the founder should see where this is going.
 
 Do not print a welcome banner, a list of stages, or a progress bar. The page shows all of that.
 
+If the founder arrives with material (a brief, call notes, a deck, sales numbers), read all of it before asking anything. It usually contains the idea, several candidate customers, and real evidence. Go straight to a fast draft built from it, and say which of their own claims you put on the map as untested.
+
 ## 2. Get the idea
 
 If the map has no idea, ask for it in plain text: one or two sentences on what they are building. End your turn. Save their answer to `idea` and rebuild.

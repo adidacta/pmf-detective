@@ -24,6 +24,18 @@ When you can run subagents, give each assumption one researcher and one sceptic 
 
 Never let the same pass both gather the evidence and grade it.
 
+## The founder's own evidence comes first
+
+Sales calls, customer interviews, signups, payments, usage: if the founder has any, it outranks anything on the web. Before searching, ask for it or read what they gave you, and put it on the map as findings with a `source` that names it ("Sales calls, Nov 2026") and no `url`.
+
+Treat it with the same honesty as web evidence:
+- Quote only words that are actually in what you were given. A summary of call notes is a `claim`, not a `quote`.
+- Behaviour beats opinion. A payment is worth more than a "verbal yes", which is worth more than "they loved it".
+- Count the sample. Five closes from twelve calls is a signal, not a rate.
+- The sceptic reads the founder's data too, and asks what else would explain it: who referred these buyers, who is missing from the sample, what the losses have in common.
+
+Then use web research for what their data cannot show: people outside their network, what the alternatives cost, and reasons the pattern might not travel.
+
 ## Evidence rules
 
 These are not negotiable, because a made-up quote on the map is worse than an empty card.
@@ -31,7 +43,7 @@ These are not negotiable, because a made-up quote on the map is worse than an em
 1. **Open the page.** A search-result snippet is not a source. If you did not read it, you may not cite it.
 2. **Quote exactly.** Copy the words. No tidying, no merging two people into one quote. Keep quotes short.
 3. **Link everything.** Every finding carries the `https://` address where it can be checked.
-4. **Say "not found".** If you looked and found nothing, record a finding with no `url` that says what you looked for. Silence reads as "nobody checked".
+4. **Say "not found".** If you looked and found nothing, record a finding with no `url` and no `source` that says what you looked for. Silence reads as "nobody checked".
 5. **One person is one data point.** Ten upvotes on one complaint is still one complaint. Say how many independent sources there are.
 6. **Complaining is not paying.** Mark separately whether anyone spends money or serious time on the problem today.
 7. **Date it.** A 2019 thread is evidence about 2019.

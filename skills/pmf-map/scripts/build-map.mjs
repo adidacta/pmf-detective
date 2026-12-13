@@ -29,7 +29,7 @@ const txt = (v) => String(v ?? '').trim();
 const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const newId = (p) => p + randomBytes(4).toString('hex');
 const risk = (a) => a.importance * (6 - a.evidence);
-const riskLabel = (a) => { const r = risk(a); return (r >= 15 ? 'High' : r >= 8 ? 'Medium' : 'Low') + ' risk (' + r + '/25)'; };
+const riskLabel = (a) => { const r = risk(a); return (r >= 20 ? 'High' : r >= 10 ? 'Medium' : 'Low') + ' risk (' + r + '/25)'; };
 const ice = (e) => ((e.impact + e.confidence + e.ease) / 3).toFixed(1);
 
 // Fill in defaults and drop nothing: unknown fields are kept as they are.
@@ -71,7 +71,7 @@ function icpDoc(m) {
     else if (i.scoreWhy) L.push('**Why ruled out:** ' + i.scoreWhy, '');
     if (i.language.length) L.push('**How they talk about it:** ' + i.language.map((w) => '"' + w + '"').join(', '), '');
     if (i.channels.length) L.push('**Where to find them:** ' + i.channels.join(', '), '');
-    if (i.findings.length) { L.push('**Evidence:**', ''); i.findings.forEach((f) => L.push('- ' + (f.kind === 'against' ? 'Against: ' : '') + (txt(f.quote) ? '"' + txt(f.quote) + '" ' : '') + txt(f.claim) + (/^https:\/\//.test(txt(f.url)) ? ' ([' + (txt(f.source) || 'source') + '](' + f.url + '))' : ' (not found)'))); L.push(''); }
+    if (i.findings.length) { L.push('**Evidence:**', ''); i.findings.forEach((f) => L.push('- ' + (f.kind === 'against' ? 'Against: ' : '') + (txt(f.quote) ? '"' + txt(f.quote) + '" ' : '') + txt(f.claim) + (/^https:\/\//.test(txt(f.url)) ? ' ([' + (txt(f.source) || 'source') + '](' + f.url + '))' : txt(f.source) ? ' (' + txt(f.source) + ')' : ' (not found)'))); L.push(''); }
     if (i.sceptic) L.push('**The sceptic says:** ' + i.sceptic, '');
   });
   if (!m.icps.length) L.push('No ICP on the map yet.', '');
@@ -143,7 +143,7 @@ async function build() {
   const vps = m.icps.flatMap((i) => i.valueProps);
   console.log('Built version ' + m.version + ': ' + m.icps.length + ' ICPs, ' + vps.length + ' value propositions, ' + vps.filter((v) => v.experiment).length + ' experiments.');
   console.log('Playground: ' + page);
-  if (flag('open')) console.log((await open(page)) ? 'Opened in the browser.' : 'Could not open a browser here. Publish or open this file for the user: ' + page);
+  if (flag('open')) console.log((await open(page)) ? 'Asked the system to open it in a browser. If nothing appeared, publish or open this file for the user: ' + page : 'Could not open a browser here. Publish or open this file for the user: ' + page);
 }
 
 if (cmd === 'init') {
