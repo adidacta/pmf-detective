@@ -25,6 +25,14 @@ Every message is built from two parts.
 
 The Callout must make them feel **seen, never judged**. Sit on "there must be a better way", not "you're doing it wrong". A line that blames the reader is ruled out however accurate it is.
 
+## One reader per message
+
+When the ICP has a `buyer` who is not the `user`, every message is written for one of them, and the card says which in `audience`. A line that tries to speak to both lands with neither: the user wants the pain gone, the buyer wants the number their boss watches to move.
+
+Write for the one who decides first, unless the user is the one who brings the product in. If you write for both, they are two cards.
+
+When the ICP is reached through a `platform`, the message also has to work where the platform shows it: a listing title, a thumbnail, a few words in a search result. Say in `scoreWhy` if the line depends on space it will not have.
+
 ## Start from their words
 
 Before writing anything, collect the customer's language: the ICP's `language`, the quotes in `findings`, the `pain` line. If the ICP has no `language` yet, run a short pass with `assumption-research` to find how they talk, or say plainly that the wording is inferred and set `evidence` to 1.

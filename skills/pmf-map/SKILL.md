@@ -72,6 +72,9 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
       "name": "Who it is for, specific enough to find ten of them",
       "who": "The filters that narrow it: stage, tools, a recent trigger, what they use today",
       "pain": "The pain in their words, at emotional depth",
+      "buyer": "Who decides and pays, only if that is not the user. Otherwise empty.",
+      "user": "Who uses it, only if that is not the buyer. Otherwise empty.",
+      "channel": { "type": "direct | person | platform", "name": "the reseller, coach, marketplace or app store", "risk": "for a platform: what it could do to the founder" },
       "status": "guess | chosen | backup | ruledOut",
       "importance": 5,
       "evidence": 2,
@@ -85,6 +88,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
           "id": "vp1",
           "angle": "Pain-led | Outcome-led | Action-led | Identity-led",
           "message": "The line that should make them stop and say: that's me",
+          "audience": "buyer | user | (empty). Set it when the ICP has a buyer who is not the user.",
           "status": "guess | chosen | backup | ruledOut",
           "importance": 4,
           "evidence": 1,
@@ -137,6 +141,7 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
 
 ## Writing rules for anything that lands on a card
 
+- Write in the founder's language. If they write to you in Hebrew, the cards are in Hebrew. Field names and status values stay as the schema has them.
 - Plain words, short. A card is read at a glance.
 - An ICP name must let the founder picture where to find ten of them. "SMBs" fails. "Owner-dentists with 1 to 3 chairs" passes.
 - Pain is written the way the customer would say it, in first person.

@@ -40,6 +40,9 @@ Choose the cheapest test that puts this offer in front of real members of this I
 | Direct outreach with the offer | Will they take the next step? | B2B, a short list, a clear ask |
 | Concierge or manual pilot | Will they use and pay? | A handful will let you do it by hand |
 | Pre-order or deposit | Will they pay? | The offer is concrete enough to price |
+| Soft launch in one small place | Will they find it and order? | The product runs through a platform or a location: one neighbourhood, one category, one week |
+
+When the ICP's `channel` is a platform, the experiment has to run on that platform or say why not. A landing page cannot tell you whether anyone finds you inside a marketplace, and the pass mark should be net of the platform's commission.
 
 Write `method` so someone else could run it: the channel by name (from the ICP's `channels`), the number of people it will reach, and how long it runs. For conversation-based tests, `outreach-builder` writes the outreach message and the questions.
 
