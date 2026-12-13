@@ -1,7 +1,7 @@
 {
   "name": "pmf-detective",
   "description": "Map your market assumptions and test the riskiest first: who it is for, why they would care, the offer, and the experiment. A visual playground builds the map with you.",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "author": {
     "name": "Adi Shmorak",
     "email": "adi@adidacta.com"

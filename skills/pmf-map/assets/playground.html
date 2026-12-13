@@ -28,6 +28,8 @@ h2 { font: 900 1.35rem/1 var(--display); text-transform: uppercase; letter-spaci
 .top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: end; justify-content: space-between; }
 .top > div { display: grid; gap: .3rem; min-width: 0; }
 .hint { margin: 0; font-size: .82rem; color: var(--muted); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.5rem; border-top: 1px solid var(--line); padding-top: .9rem; font-size: .78rem; color: var(--muted); }
+.foot p { margin: 0; } .foot a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } .foot a:hover { text-decoration-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 section { display: grid; gap: .6rem; }
 .sec-head { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; }
@@ -55,7 +57,14 @@ section { display: grid; gap: .6rem; }
 .first li { counter-increment: r; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; }
 .first li::before { content: counter(r); grid-row: 1 / span 3; font: 900 2rem/1 var(--display); color: var(--brass); }
 .first small { color: var(--muted); font-size: .76rem; }
-.first b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; }
+.first b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; text-align: start; }
+.ev, .why, .guide span { text-align: start; }
+input[type="text"], textarea { text-align: start; }
+/* who is involved: a fold in the ICP editor */
+details.roles { border: 1px solid var(--line); border-radius: 4px; padding: .55rem .7rem; }
+details.roles > summary { cursor: pointer; font-size: .85rem; color: var(--text); }
+details.roles[open] > summary { margin-bottom: .6rem; }
+details.roles > .in { display: grid; gap: .6rem; }
 
 /* the map */
 .board { overflow-x: auto; scrollbar-width: none; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
@@ -104,8 +113,8 @@ body.editing .stages { opacity: .5; }
 .n.in > .node { animation: pop .35s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 .kind { font: .7rem/1.3 var(--type); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.ttl { font: 600 .92rem/1.3 var(--body); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sub { font-size: .8rem; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ttl { font: 600 .92rem/1.3 var(--body); text-align: start; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sub { font-size: .8rem; line-height: 1.4; color: var(--muted); text-align: start; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .sub.on { color: var(--text); }
 /* narrow: an indented outline, each card tinted by its group */
 .kids { margin-left: .6rem; padding-left: .8rem; border-left: 1.5px solid var(--line); }
@@ -212,6 +221,11 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
       </div>
     </div>
   </section>
+
+  <footer class="foot">
+    <p>PMF Detective, created by Adi Shmorak, The P/MF Detective, at <a href="https://adidacta.com/?ref=pmf-map" target="_blank" rel="noopener">Adidacta</a>.</p>
+    <p>&copy; <span id="year">2026</span> Adi Shmorak. Free to use under the MIT licence.</p>
+  </footer>
 </main>
 
 <aside class="editor" id="editor" inert aria-label="Edit the selected card"></aside>
@@ -276,7 +290,7 @@ var EXAMPLE = {
   function toMd(s, label) {
     var L = ['# PMF map' + (label ? ', ' + label : ''), '', '## Idea', '', txt(s.idea) || '(empty)', ''];
     s.icps.forEach(function (i, n) {
-      L.push('## ICP ' + (n + 1) + ': ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', ''); if (txt(i.who)) L.push('- Who: ' + i.who); if (txt(i.pain)) L.push('- Pain: ' + i.pain);
+      L.push('## ICP ' + (n + 1) + ': ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', ''); if (txt(i.who)) L.push('- Who: ' + i.who); if (txt(i.pain)) L.push('- Pain: ' + i.pain); if (txt(i.buyer)) L.push('- Decides and pays: ' + i.buyer); if (txt(i.user)) L.push('- Uses it: ' + i.user); if (i.channel && i.channel.type && i.channel.type !== 'direct') L.push('- Reaches them through: ' + (txt(i.channel.name) || (i.channel.type === 'platform' ? 'a platform' : 'a partner')) + (txt(i.channel.risk) ? '. Risk: ' + i.channel.risk : ''));
       L.push('- Risk: ' + risk(i) + '/25 (importance ' + i.importance + '/5, evidence ' + i.evidence + '/5)', '');
       (i.valueProps || []).forEach(function (v) {
         L.push('### Value proposition: ' + (v.message || 'Untitled') + ' [' + STATUS[v.status] + ']', ''); if (txt(v.offer)) L.push('- Offer: ' + v.offer);
@@ -285,7 +299,7 @@ var EXAMPLE = {
       });
     });
     var clean = JSON.parse(JSON.stringify(s)); delete clean.example;
-    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '');
+    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '', '---', '', 'Made with PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '');
     return L.join('\n');
   }
   function download(name, text, btn) {
@@ -305,7 +319,8 @@ var EXAMPLE = {
   function el(tag, attrs, kids) { var n = document.createElement(tag); for (var k in attrs || {}) { if (k === 'text') n.textContent = attrs[k]; else if (k in n) n[k] = attrs[k]; else n.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) n.appendChild(c); }); return n; }
   var STATUS = { guess: 'Guess', chosen: 'Chosen', backup: 'Backup', ruledOut: 'Ruled out' };
   var VERDICT = { none: 'Not run yet', go: 'Go', iterate: 'Iterate', pivot: 'Pivot' };
-  var ASKS = { research: 'Research it, with a sceptic', valueProps: 'Suggest value propositions', kill: 'Run the kill tests on this message', offer: 'Rewrite the offer', experiment: 'Redesign the experiment', score: 'Propose scores', product: 'Draft the product assumptions' };
+  var CHANNEL = { direct: 'Directly', person: 'Through someone who has to say yes (reseller, coach, partner)', platform: 'Through a platform (marketplace, app store)' }, AUDIENCE = { '': 'Not set', buyer: 'The one who decides and pays', user: 'The one who uses it' };
+  var ASKS = { roles: 'Work out who decides, who uses it and the channel', research: 'Research it, with a sceptic', valueProps: 'Suggest value propositions', kill: 'Run the kill tests on this message', offer: 'Rewrite the offer', experiment: 'Redesign the experiment', score: 'Propose scores', product: 'Draft the product assumptions' };
   function newId() { return 'n' + (++seq) + Date.now().toString(36); }
 
   // Scoring. Risk: how fatal if wrong, times how little we know (1 to 25). ICE: average of impact, confidence, ease (1 to 10).
@@ -338,7 +353,7 @@ var EXAMPLE = {
     var list = $('first'); list.textContent = '';
     var live = nodes().filter(function (x) { return (x.type === 'icp' || x.type === 'vp') && x.a.status !== 'ruledOut' && !(x.icp && x.icp.status === 'ruledOut') && txt(x.type === 'icp' ? x.a.name : x.a.message); });
     live.sort(function (x, y) { return risk(y.a) - risk(x.a); });
-    live.slice(0, 3).forEach(function (x) { var e = x.type === 'vp' && x.a.experiment; list.appendChild(el('li', {}, [el('small', { text: x.type === 'icp' ? x.label : 'Value proposition' }), el('b', { text: x.title }), el('span', { className: 'chips' }, [level(x.a), chip('Risk', risk(x.a) + '/25')].concat(e ? [chip('Experiment ICE', ice(e).toFixed(1) + '/10')] : []))])); });
+    live.slice(0, 3).forEach(function (x) { var e = x.type === 'vp' && x.a.experiment; list.appendChild(el('li', {}, [el('small', { text: x.type === 'icp' ? x.label : 'Value proposition' }), el('b', { text: x.title, dir: 'auto' }), el('span', { className: 'chips' }, [level(x.a), chip('Risk', risk(x.a) + '/25')].concat(e ? [chip('Experiment ICE', ice(e).toFixed(1) + '/10')] : []))])); });
     $('firstSec').hidden = !live.length;
   }
   // First run: three steps, shown until the map has its first value proposition or the founder hides them.
@@ -358,12 +373,14 @@ var EXAMPLE = {
     else Object.keys(asks).forEach(function (k) { var kid = k.split('|')[0]; if (k.split('|')[1] === 'suggest' && (kid === id || kid.indexOf(id + '>') === 0 || (/:o$/.test(id) && kid === id.replace(/:o$/, ':x') && !txt((find(id) || { a: {} }).a.offer)))) delete asks[k]; });
     save(); tree(); dock();
   }
-  function part(cls, text) { return el('span', { className: cls, text: text }); }
+  // Small tags on an ICP card: only when the buyer is not the user, or something stands between the product and the customer.
+  function roleTags(a) { var out = [], c = a.channel || {}; if (txt(a.buyer) || txt(a.user)) out.push(el('span', { className: 'pill r-lo', text: 'Buyer \u2260 user' })); if (c.type === 'platform') out.push(el('span', { className: 'pill r-hi', dir: 'ltr', text: 'Via ' + (brief(c.name, 18) || 'a platform') })); else if (c.type === 'person') out.push(el('span', { className: 'pill r-lo', dir: 'ltr', text: 'Via ' + (brief(c.name, 18) || 'a partner') })); return out; }
+  function part(cls, text) { var n = el('span', { className: cls, text: text }); if (/^(ttl|sub)/.test(cls)) n.dir = 'auto'; return n; }
   function content(x) {   // what a filled card shows, by type
     var a = x.a, e = a && a.experiment;
     if (x.type === 'idea') return { parts: [part('kind', 'Idea'), part('sub' + (txt(state.idea) ? ' on' : ''), state.idea || 'Start here: describe the idea')] };
-    if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', a.name || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
-    if (x.type === 'vp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', 'Value proposition' + (a.angle ? ' · ' + a.angle : '')), part('ttl', a.message || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
+    if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', a.name || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)].concat(roleTags(a))))] };
+    if (x.type === 'vp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', 'Value proposition' + (a.angle ? ' · ' + a.angle : '') + (a.audience === 'buyer' ? ' · for the buyer' : a.audience === 'user' ? ' · for the user' : '')), part('ttl', a.message || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
     if (x.type === 'offer') return { parts: [part('kind', 'Offer'), part('sub on', a.offer)] };
     if (x.type === 'exp') return { parts: [part('kind', 'Experiment'), part('ttl', e.method || 'Unnamed experiment'), el('span', { className: 'chips' }, [part('pill v-' + e.verdict, VERDICT[e.verdict]), chip('ICE', ice(e).toFixed(1) + '/10')]), e.result ? part('sub on', e.result) : null] };
     var p = a.product || {};
@@ -417,9 +434,10 @@ var EXAMPLE = {
   function redrawBranch(id) { var g = gates(); if (g !== gate) { gate = g; tree(); return; } var base = id.split(':')[0]; [base, base + ':o', base + ':x', base + ':p'].forEach(redraw); }
 
   // ----- the editor panel
+  var rolesOpen = null;
   function touched(id) { edits[id] = 1; undo = null; save(); dock(); }
   function field(obj, key, label, big, ownerId, live) {
-    var id = 'f-' + ownerId.replace(/\W/g, '') + '-' + key, input = el(big ? 'textarea' : 'input', { id: id, value: obj[key] || '' }); if (!big) input.type = 'text'; else input.rows = big;
+    var id = 'f-' + ownerId.replace(/\W/g, '') + '-' + key, input = el(big ? 'textarea' : 'input', { id: id, value: obj[key] || '', dir: 'auto' }); if (!big) input.type = 'text'; else input.rows = big;
     input.addEventListener('input', function () { obj[key] = input.value; touched(ownerId); redrawBranch(ownerId); if (live !== false) first(); });
     return el('label', { className: 'f', htmlFor: id, text: label }, [input]);
   }
@@ -449,20 +467,32 @@ var EXAMPLE = {
     var head = { idea: 'The idea', icp: x.label, vp: 'Value proposition', offer: 'Offer', exp: 'Experiment', product: 'Product assumptions' }[x.type];
     ed.appendChild(el('div', { className: 'ed-head' }, [el('div', {}, [el('p', { className: 'eyebrow', text: x.type === 'idea' || x.type === 'icp' ? 'Market assumption' : x.type === 'vp' ? 'Market assumption \u00b7 for ' + (x.icp.name || 'Untitled ICP') : 'For: ' + (x.a.message || 'Untitled value proposition') }), el('h2', { text: head })]), close]));
     var a = x.a, kids = [];
-    function scores() { return el('div', { className: 'box' }, [slider(a, 'importance', 'Importance: how fatal if this is wrong', 5, a.id), slider(a, 'evidence', 'Evidence: how much you actually know', 5, a.id), el('span', { className: 'chips' }, [chip('Risk', risk(a) + '/25', true)]), a.scoreWhy ? el('p', { className: 'why', text: 'Claude\u2019s reason: ' + a.scoreWhy }) : null]); }
+    function scores() { return el('div', { className: 'box' }, [slider(a, 'importance', 'Importance: how fatal if this is wrong', 5, a.id), slider(a, 'evidence', 'Evidence: how much you actually know', 5, a.id), el('span', { className: 'chips' }, [chip('Risk', risk(a) + '/25', true)]), a.scoreWhy ? el('p', { className: 'why', dir: 'auto', text: 'Claude\u2019s reason: ' + a.scoreWhy }) : null]); }
     function evidence() {
       var fs = a.findings || [], words = a.language || []; if (!fs.length && !txt(a.sceptic) && !words.length) return null;
       var box = el('div', { className: 'box' }, [el('p', { className: 'why', text: 'Evidence Claude found' })]);
-      fs.forEach(function (fd) { var p = el('p', { className: 'ev' }, [document.createTextNode((fd.kind === 'against' ? 'Against: ' : '') + (txt(fd.quote) ? '\u201c' + fd.quote + '\u201d ' : '') + (txt(fd.claim) ? fd.claim + ' ' : ''))]);
+      fs.forEach(function (fd) { var p = el('p', { className: 'ev', dir: 'auto' }, [document.createTextNode((fd.kind === 'against' ? 'Against: ' : '') + (txt(fd.quote) ? '\u201c' + fd.quote + '\u201d ' : '') + (txt(fd.claim) ? fd.claim + ' ' : ''))]);
         if (/^https:\/\//.test(fd.url || '')) p.appendChild(el('a', { href: fd.url, target: '_blank', rel: 'noopener noreferrer', text: fd.source || 'source' })); else p.appendChild(el('small', { text: txt(fd.source) ? '(' + fd.source + ')' : '(not found)' })); box.appendChild(p); });
       if (words.length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Their words: ' }), document.createTextNode(words.map(function (w) { return '\u201c' + w + '\u201d'; }).join(', '))]));
       if ((a.channels || []).length) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'Where they are: ' }), document.createTextNode(a.channels.join(', '))]));
       if (txt(a.sceptic)) box.appendChild(el('p', { className: 'ev' }, [el('small', { text: 'The sceptic: ' }), document.createTextNode(a.sceptic)]));
       return box;
     }
+    function roles() {
+      var c = a.channel && typeof a.channel === 'object' ? a.channel : (a.channel = { type: 'direct', name: '', risk: '' }); if (!CHANNEL[c.type]) c.type = 'direct';
+      var how = pick(c, 'type', 'How it reaches them', CHANNEL, a.id); how.querySelector('select').addEventListener('change', function () { editor(); });
+      var inner = [field(a, 'buyer', 'Who decides and pays, if that is not the user', 0, a.id, false), field(a, 'user', 'Who uses it, if that is not the buyer', 0, a.id, false), how];
+      if (c.type !== 'direct') inner.push(field(c, 'name', c.type === 'platform' ? 'Which platform' : 'Who they are', 0, a.id, false));
+      if (c.type === 'platform') inner.push(field(c, 'risk', 'What the platform could do to you: fees, visibility, rule changes', 2, a.id, false));
+      if (c.type === 'person') { var add = el('button', { type: 'button', className: 'x', text: 'Add them as their own branch' });
+        add.addEventListener('click', function () { var id = 'icp' + Date.now().toString(36); state.icps.push({ id: id, name: txt(c.name) || 'Channel partner', who: 'The channel for: ' + (a.name || 'this ICP') + '. They have to say yes before the customer ever sees the offer.', pain: '', status: 'guess', importance: 4, evidence: 1, scoreWhy: '', valueProps: [] }); fresh = id; touched(id); tree(); first(); select(id); });
+        inner.push(el('p', { className: 'why', text: 'A partner has their own reason to say yes or no. If you have to win them over, give them their own branch.' }), add); }
+      var d = el('details', { className: 'roles' }, [el('summary', { text: 'Who decides, who uses it, how it reaches them' }), el('div', { className: 'in' }, inner)]);
+      d.open = !!(txt(a.buyer) || txt(a.user) || c.type !== 'direct' || rolesOpen === a.id); d.addEventListener('toggle', function () { rolesOpen = d.open ? a.id : null; }); return d;
+    }
     if (x.type === 'idea') kids = [field(state, 'idea', 'The idea, in one line', 3, 'idea')];
-    if (x.type === 'icp') kids = [field(a, 'name', 'Who is it for', 0, a.id), field(a, 'who', 'The filters that narrow it', 2, a.id, false), field(a, 'pain', 'The pain, in their words', 2, a.id, false), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['research', 'valueProps', 'score'])];
-    if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care (the message)', 2, a.id), field(a, 'angle', 'Angle', 0, a.id), pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])];
+    if (x.type === 'icp') kids = [field(a, 'name', 'Who is it for', 0, a.id), field(a, 'who', 'The filters that narrow it', 2, a.id, false), field(a, 'pain', 'The pain, in their words', 2, a.id, false), roles(), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['roles', 'research', 'valueProps', 'score'])];
+    if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care (the message)', 2, a.id), field(a, 'angle', 'Angle', 0, a.id)].concat(txt(x.icp.buyer) || txt(x.icp.user) ? [pick(a, 'audience', 'Who this message is written for', AUDIENCE, a.id)] : []).concat([ pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])]);
     if (x.type === 'offer') kids = [field(a, 'offer', 'The offer you will pitch them, in full', 7, x.id, false)].concat(txt(a.offer) ? [askButtons(x.id, ['offer'])] : []);
     if (x.type === 'exp') {
       if (!a.experiment) kids = [el('p', { className: 'why', text: 'No experiment yet for this offer.' })];
@@ -531,7 +561,8 @@ var EXAMPLE = {
   function prompt() {
     var lines = ['Update my PMF map.', ''], todo = fills(), added = mine();
     Object.keys(asks).forEach(function (k) { var id = k.split('|')[0], t = k.split('|')[1], x = find(id); if (!x || t === 'suggest') return; var what = x.label + ' "' + x.title + '"';
-      todo.push(t === 'research' ? 'Research ' + what + ': find evidence for the pain with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
+      todo.push(t === 'roles' ? 'For ' + what + ', work out who decides and pays, who uses it, and how it reaches them: directly, through someone who has to say yes, or through a platform. For a platform, write what it could do to me (fees, visibility, rule changes).'
+        : t === 'research' ? 'Research ' + what + ': find evidence for the pain with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
         : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why.'
         : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise something the product does not do. Rewrite it if it fails.'
         : t === 'offer' ? 'Rewrite the offer for "' + x.title + '": what they get, what it costs them, and what they do next. Plain words, a few sentences.'
@@ -589,6 +620,7 @@ var EXAMPLE = {
   function render() { $('tag').textContent = state.example ? 'example data' : 'your map'; gate = gates(); tree(); first(); editor(); dock(); dockSize(); }
 
   $('guideX').addEventListener('click', function () { try { localStorage.setItem('pmfmap:guide', 'done'); } catch (e) {} $('guideSec').hidden = true; });
+  $('year').textContent = String(new Date().getFullYear());
   window.addEventListener('resize', function () { dockSize(); if (edges()) tools(); });
   $('peek').addEventListener('click', function () { var p = $('prompt'); p.hidden = !p.hidden; setTimeout(dockSize, 0); $('peek').setAttribute('aria-expanded', String(!p.hidden)); $('peek').textContent = p.hidden ? 'Show the prompt' : 'Hide the prompt'; });
   $('copy').addEventListener('click', function () {

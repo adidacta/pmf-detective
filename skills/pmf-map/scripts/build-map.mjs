@@ -25,6 +25,8 @@ const mapPath = join(dir, 'map.json');
 
 const STATUS = { guess: 'Guess', chosen: 'Chosen', backup: 'Backup', ruledOut: 'Ruled out' };
 const VERDICT = { none: 'Not run yet', go: 'Go', iterate: 'Iterate', pivot: 'Pivot' };
+const CHANNEL = { direct: 'directly', person: 'through someone who has to say yes', platform: 'through a platform' };
+const channel = (c) => { const o = c && typeof c === 'object' ? c : {}; return { ...o, type: CHANNEL[o.type] ? o.type : 'direct', name: txt(o.name), risk: txt(o.risk) }; };
 const txt = (v) => String(v ?? '').trim();
 const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const newId = (p) => p + randomBytes(4).toString('hex');
@@ -40,13 +42,13 @@ function normalise(m) {
   delete out.example; delete out.method;
   out.openQuestions = Array.isArray(m.openQuestions) ? m.openQuestions.map(txt).filter(Boolean) : [];
   out.icps = out.icps.map((i) => ({
-    ...i, id: id(i.id, 'icp'), name: txt(i.name), who: txt(i.who), pain: txt(i.pain),
+    ...i, id: id(i.id, 'icp'), name: txt(i.name), who: txt(i.who), pain: txt(i.pain), buyer: txt(i.buyer), user: txt(i.user), channel: channel(i.channel),
     status: STATUS[i.status] ? i.status : 'guess', importance: num(i.importance, 1, 5, 3), evidence: num(i.evidence, 1, 5, 1), scoreWhy: txt(i.scoreWhy),
     findings: Array.isArray(i.findings) ? i.findings : [], language: Array.isArray(i.language) ? i.language : [], channels: Array.isArray(i.channels) ? i.channels : [], sceptic: txt(i.sceptic),
     valueProps: (Array.isArray(i.valueProps) ? i.valueProps : []).map((v) => {
       const e = v.experiment && typeof v.experiment === 'object' ? v.experiment : null, p = v.product && typeof v.product === 'object' ? v.product : {};
       return {
-        ...v, id: id(v.id, 'vp'), angle: txt(v.angle), message: txt(v.message), status: STATUS[v.status] ? v.status : 'guess',
+        ...v, id: id(v.id, 'vp'), angle: txt(v.angle), message: txt(v.message), audience: v.audience === 'buyer' || v.audience === 'user' ? v.audience : '', status: STATUS[v.status] ? v.status : 'guess',
         importance: num(v.importance, 1, 5, 3), evidence: num(v.evidence, 1, 5, 1), scoreWhy: txt(v.scoreWhy), offer: txt(v.offer),
         experiment: e ? { ...e, method: txt(e.method), passMark: txt(e.passMark), impact: num(e.impact, 1, 10, 5), confidence: num(e.confidence, 1, 10, 5), ease: num(e.ease, 1, 10, 5), result: txt(e.result), verdict: VERDICT[e.verdict] ? e.verdict : 'none' } : null,
         product: { ...p, product: txt(p.product), businessModel: txt(p.businessModel) },
@@ -67,6 +69,9 @@ function icpDoc(m) {
     L.push('## ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', '');
     if (i.who) L.push('**Who they are:** ' + i.who, '');
     if (i.pain) L.push('**Their pain, in their words:** "' + i.pain + '"', '');
+    if (i.buyer) L.push('**Who decides and pays:** ' + i.buyer, '');
+    if (i.user) L.push('**Who uses it:** ' + i.user, '');
+    if (i.channel.type !== 'direct') L.push('**How it reaches them:** ' + CHANNEL[i.channel.type] + (i.channel.name ? ' (' + i.channel.name + ')' : '') + (i.channel.risk ? '. Risk: ' + i.channel.risk : ''), '');
     if (i.status !== 'ruledOut') L.push('**Risk:** ' + riskLabel(i) + (i.scoreWhy ? '. ' + i.scoreWhy : ''), '');
     else if (i.scoreWhy) L.push('**Why ruled out:** ' + i.scoreWhy, '');
     if (i.language.length) L.push('**How they talk about it:** ' + i.language.map((w) => '"' + w + '"').join(', '), '');
@@ -87,6 +92,7 @@ function vpDoc(m) {
     [...i.valueProps].sort(byStatus).forEach((v) => {
       L.push('### ' + (v.message || 'Untitled') + ' [' + STATUS[v.status] + ']', '');
       if (v.angle) L.push('- Angle: ' + v.angle);
+      if (v.audience) L.push('- Written for: the ' + (v.audience === 'buyer' ? 'one who decides and pays' : 'one who uses it'));
       if (v.status !== 'ruledOut') L.push('- Risk: ' + riskLabel(v) + (v.scoreWhy ? '. ' + v.scoreWhy : '')); else if (v.scoreWhy) L.push('- Why ruled out: ' + v.scoreWhy);
       L.push('');
     });
