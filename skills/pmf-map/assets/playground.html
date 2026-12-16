@@ -68,7 +68,8 @@ section { display: grid; gap: .6rem; }
 .xlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .xlist button { display: grid; gap: .3rem; width: 100%; box-sizing: border-box; text-align: start; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; cursor: pointer; }
 .xlist button:hover { border-color: var(--edge); }
-.xlist small { color: var(--muted); font-size: .76rem; } .xlist b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; } .xlist p { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.xlist small { color: var(--muted); font-size: .76rem; } .xlist b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; } .xlist p { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; }
+.ev, .why { white-space: pre-line; }
 .empty { margin: 0; font-size: .85rem; color: var(--muted); }
 /* test first: a gallery of the top three */
 .first { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; list-style: none; margin: 0; padding: 0; counter-reset: r; }
@@ -281,11 +282,11 @@ var EXAMPLE = {
   id: "example", version: 4, example: true,
   idea: "A tool that fills cancelled appointment slots for small clinics from a waiting list.",
   icps: [
-    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "Dentists who own a small practice, run the schedule themselves and already pay for a reminder tool.", experience: "A patient cancels in the morning and the chair sits empty while two staff wait around.", feeling: "Robbed. I am paying people to do nothing, and it happens every week.", trigger: "Just hired a second hygienist, so an empty hour now costs double.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
+    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "- Owns the practice, 1 to 3 chairs\n- Runs the schedule personally\n- Already pays for a reminder tool", experience: "A patient cancels in the morning and the chair sits empty while two staff wait around.", feeling: "Robbed. I am paying people to do nothing, and it happens every week.", trigger: "Just hired a second hygienist, so an empty hour now costs double.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
       valueProps: [
         { id: "vp1", angle: "Outcome-led", message: "A full chair every hour, without chasing anyone", status: "chosen", importance: 4, evidence: 1, scoreWhy: "Untested wording. Nobody has seen it yet.",
-          offer: "Join the waiting list for a tool that refills cancelled slots from your own patient list. First month free for the first 20 practices.",
-          experiment: { method: "Landing page with a waiting list", passMark: "10% of 300 visitors join. 4% to 9%: iterate. Under 4%: pivot.", impact: 8, confidence: 5, ease: 7, result: "", verdict: "none" },
+          offer: "- What you get: a tool that refills cancelled slots from your own patient list\n- What it costs: your email, and first month free for the first 20 practices\n- What to do: join the waiting list",
+          experiment: { method: "Landing page with a waiting list", passMark: "- Go: 30 or more of 300 visitors join (10%)\n- Iterate: 12 to 29\n- Pivot: under 12", impact: 8, confidence: 5, ease: 7, result: "", verdict: "none" },
           product: { product: "", businessModel: "" } },
         { id: "vp2", angle: "Pain-led", message: "Stop paying staff to stare at an empty chair", status: "ruledOut", importance: 3, evidence: 1, scoreWhy: "Reads as blaming the owner.", offer: "", experiment: null, product: { product: "", businessModel: "" } }
       ] },
@@ -641,6 +642,7 @@ var EXAMPLE = {
     lines.push('What I want you to do:'); (todo.length ? todo : ['Save my edits.']).forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
     lines.push(((todo.length || 1) + 1) + '. Rebuild the playground from the updated map and tell me in three lines what changed.', '');
     lines.push('Fill in only what I asked for. Leave every other card exactly as it is, including my wording, scores and results. Steps I did not ask for stay empty.', '');
+    lines.push('Write for reading at a glance: each field holds only what its label asks for, in a sentence or two. Anything with several parts goes one per line, each line starting with "- ". No paragraphs that mix topics.', '');
     lines.push('The map as it stands now, with my edits (save it as pmf/map.json before you start):');
     var clean = JSON.parse(JSON.stringify(state)); delete clean.example; delete clean.method;
     lines.push('```json', JSON.stringify(clean, null, 1), '```');

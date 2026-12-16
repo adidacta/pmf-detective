@@ -145,11 +145,44 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
 
 ## Writing rules for anything that lands on a card
 
+Cards and the side panel are read at a glance, often on a phone. A field that is one dense paragraph does not get read. Format every field so its shape is visible before a word is.
+
+**One field, one job.** Each field holds only what its label asks for. The experience does not go in the filters; the reasoning does not go in the offer. If you catch yourself writing "first... then..." or "The experience: ... Filters: ..." inside one field, you are filling several fields at once. Split it.
+
+**Short by default.** A sentence or two. If a field needs more, it is a list.
+
+**Lists are one item per line, each starting with "- ".** The fields are plain text: there is no bold, no headings, no nested bullets. The field's label is the heading. Use line breaks and "- " and nothing else.
+
+How each field should look:
+
+| Field | Shape |
+|---|---|
+| `experience` | One or two sentences. A scene, not a summary. |
+| `feeling` | One sentence, in their voice. |
+| `name` | A phrase, under about twelve words. It is the card's title. |
+| `who` | Three to six lines, one filter each: role, company, place, what they use today, why they can act. |
+| `trigger` | One line. Several possible triggers: one per line. |
+| `channel.risk` | One line per risk. |
+| `sceptic` | One or two sentences. |
+| `scoreWhy` | One sentence. |
+| `message` | One line. No list, ever. |
+| `offer` | Three lines: "- What you get: ...", "- What it costs: ...", "- What to do: ..." |
+| `experiment.method` | Lines for what, where (the channel by name), how many people it reaches, and how long it runs. |
+| `experiment.passMark` | Three lines: "- Go: ...", "- Iterate: ...", "- Pivot: ...", each with its number and denominator. |
+| `experiment.result` | The numbers first, on one line. Then what was learned, if anything. |
+| `product.*` | One or two sentences each. |
+| `openQuestions` | One question per entry, with enough context to act on. |
+
+In JSON, a line break inside a field is `\n`.
+
+Other rules:
+
 - Write in the founder's language. If they write to you in Hebrew, the cards are in Hebrew. Field names and status values stay as the schema has them.
-- Plain words, short. A card is read at a glance.
+- Plain words. No jargon the customer would not use.
 - An ICP name must let the founder picture where to find ten of them. "SMBs" fails. "Owner-dentists with 1 to 3 chairs" passes.
 - The experience and the feeling are written the way the customer would say them. Older maps have a single `pain` field; the build script moves it into `experience`, and the feeling is then yours to add.
 - Never invent evidence. No quote without a source you actually opened. See `assumption-research`.
+- When you save a map the founder pasted, leave their own text as they wrote it, even if it is one long paragraph. Offer to tidy it; do not do it unasked.
 
 ## Attribution
 

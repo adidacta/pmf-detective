@@ -48,10 +48,11 @@ Before you write any ICP to the map, yours or one you are rewriting, hold it aga
 3. **Who exactly:** could you find ten of them this week from the name and the filters?
 4. **Why now:** is there a trigger, or another reason they would act now and not next year?
 5. **The pair holds:** read experience and feeling together. Does one follow from the other?
+6. **Each field holds its own layer.** Nothing about the experience or the feeling has leaked into the filters, and the filters are a short list, one per line (see the writing rules in `pmf-map`).
 
 If a layer cannot pass because you are guessing, it still goes on the map, with `evidence` at 1 and `scoreWhy` naming the layer that is inferred. A fast draft is allowed to be a guess. It is not allowed to hide that it is one.
 
-When the founder asks you to "check this ICP against the frame" (the playground has a button for it), run the same five checks on their card, rewrite only the layers that fail, keep their meaning, and say in one line which layers you changed and why.
+When the founder asks you to "check this ICP against the frame" (the playground has a button for it), run the same checks on their card, rewrite only the layers that fail, keep their meaning, and say in one line which layers you changed and why.
 
 ### Who decides, who uses it, how it reaches them
 
