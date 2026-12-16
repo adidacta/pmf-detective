@@ -133,7 +133,8 @@ The playground writes this prompt. It has three parts: what the founder typed si
    Where a request needs a decision only the founder can make, make the most reasonable assumption, state it in `scoreWhy` or `openQuestions`, and continue. The map is where they will correct you.
 3. **Touch nothing else.** Cards they did not ask about stay exactly as they are. Steps they did not ask for stay empty.
 4. **Build and show** the playground.
-5. **Reply in three lines or fewer:** what you added, the one thing you would look at first, and the weakest point you noticed. No recap of the map; they are looking at it.
+5. **Read the `CHECK:` lines the build printed, if any.** For a card you filled in this turn, fix it and build again before replying. For a card the founder wrote or that was already there, leave it and mention it in one line.
+6. **Reply in three lines or fewer:** what you added, the one thing you would look at first, and the weakest point you noticed. No recap of the map; they are looking at it.
 
 If the pasted JSON does not parse, say so, ask them to press Copy prompt again, and change nothing.
 
@@ -151,6 +152,7 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
    - **EXISTS:** this folder already holds a different map. Ask once whether to replace it, and say the old one stays in `pmf/history/`. On yes, run again with `--replace`.
    - **Converted from map format...:** the map was older than this plugin and has been brought up to date. Say in one line what was converted.
 3. Show the playground. Say in two or three lines that the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.
+4. If the script printed `CHECK:` lines, change nothing: every card on a map you have just opened is someone else's writing. Add one line saying how many cards could be sharpened (a feeling with no named emotion, a message that talks about the product) and offer to do it.
 
 Every map carries the format it was written in (`schema`) and the plugin version that last built it (`madeWith`). The script sets both. Do not write them yourself.
 

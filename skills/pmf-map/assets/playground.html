@@ -385,7 +385,8 @@ var EXAMPLE = {
       '     `/plugin install pmf-detective@pmf-detective`',
       '     They then start a new session and send you both files again.',
       '   - If it answers EXISTS, the folder already holds a different map. Ask the person once whether to replace it (the old one is kept in `pmf/history/`). If yes, run the same command with `--replace`.',
-      '3. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.', '',
+      '3. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.',
+      '4. The script may print lines starting with CHECK. They point at cards that could be sharper. This is someone else\'s map: change none of them now. If there are any, add one line saying how many cards could be sharpened and offer to do it.', '',
       '---', '', 'PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', ''].join('\n');
     return [{ name: mapName, text: JSON.stringify(clean, null, 2) + '\n', type: 'application/json' }, { name: slug() + '-pmf-map-how-to-open.md', text: how, type: 'text/markdown' }];
   }
@@ -667,11 +668,11 @@ var EXAMPLE = {
   function fills() {   // the empty steps ticked for Claude, as instructions
     var out = [], q = queued;
     if (q('new:icp')) { var more = ['new:icp>vp', 'new:icp>vp>o', 'new:icp>vp>o>x'].filter(q).length, extra = ['a value proposition', 'a value proposition and the offer', 'a value proposition, the offer and the experiment'][more - 1];
-      out.push((state.icps.length ? 'Suggest one more ICP, a different kind of person from the ones on the map.' : 'Suggest three ICPs, each a different kind of person, and say which you would pursue first.') + (extra ? ' For ' + (state.icps.length ? 'it' : 'the one you would pursue first') + ', also suggest ' + extra + '.' : '')); }
+      out.push((state.icps.length ? 'Suggest one more ICP, a different kind of person from the ones on the map.' : 'Suggest three ICPs, each a different kind of person, and say which you would pursue first.') + ' Frame each in three layers: what they experience, how it makes them feel, and who exactly (with what just changed for them).' + (extra ? ' For ' + (state.icps.length ? 'it' : 'the one you would pursue first') + ', also suggest ' + extra + '.' : '')); }
     state.icps.forEach(function (i, n) {
       var nv = 'new:vp:' + i.id, who = 'ICP ' + (n + 1) + ' "' + icpTitle(i) + '"';
       if (q(nv)) { var has = (i.valueProps || []).length, m = [nv + '>o', nv + '>o>x'].filter(q).length;
-        out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there, written from inside their world with no mention of the product.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first. Write each from inside their world (their situation and the future they want), with no mention of the product, the company or how anything works.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
+        out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
       (i.valueProps || []).forEach(function (v) {
         var o = q(v.id + ':o'), x = q(v.id + ':x'), vp = '"' + (v.message || 'Untitled') + '" (' + who + ')';
         if (o) out.push('Write the offer for the value proposition ' + vp + ': what they get, what it costs them, and what they do next.' + (x ? ' Then design the cheapest experiment that puts that offer in front of real people within two weeks, with a pass mark set in advance.' : ''));
@@ -686,7 +687,7 @@ var EXAMPLE = {
       todo.push(t === 'check' ? 'Check ' + what + ' against the ICP frame and fix what fails, keeping my meaning: is the experience something they would see for themselves, with no diagnosis or solution in it; does the feeling open with "I feel" and one named emotion, then say it in their words; could I find ten of them this week; is there a reason they would act now. Tell me in a line which parts you changed.'
         : t === 'roles' ? 'For ' + what + ', work out who decides and pays, who uses it, and how it reaches them: directly, through someone who has to say yes, or through a platform. For a platform, write what it could do to me (fees, visibility, rule changes).'
         : t === 'research' ? 'Research ' + what + ': find evidence that they experience this and feel this way, with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
-        : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why. Write each from inside their world (their situation and the future they want), with no mention of the product, the company or how anything works.'
+        : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why.'
         : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise a future the product cannot deliver, and is every word about their world, with nothing about the product, the company or how it works. Rewrite it if it fails.'
         : t === 'offer' ? 'Rewrite the offer for "' + x.title + '": what they get, what it costs them, and what they do next. Plain words, a few sentences.'
         : t === 'experiment' ? 'Redesign the experiment for "' + x.title + '": the cheapest way to put the offer in front of real people within two weeks, with a pass mark set in advance.'
@@ -696,6 +697,7 @@ var EXAMPLE = {
     lines.push('What I want you to do:'); (todo.length ? todo : ['Save my edits.']).forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
     lines.push(((todo.length || 1) + 1) + '. Rebuild the playground from the updated map and tell me in three lines what changed.', '');
     lines.push('Fill in only what I asked for. Leave every other card exactly as it is, including my wording, scores and results. Steps I did not ask for stay empty.', '');
+    lines.push('Two rules for anything you write. A feeling opens with "I feel" and one named emotion, then how they would say it. A value proposition stays inside the customer\'s world: their situation and the future they want, with nothing about the product, the company or how anything works.', '');
     lines.push('Write for reading at a glance: each field holds only what its label asks for, in a sentence or two. Anything with several parts goes one per line, each line starting with "- ". No paragraphs that mix topics.', '');
     lines.push('The map as it stands now, with my edits (save it as pmf/map.json before you start):');
     var clean = JSON.parse(JSON.stringify(state)); delete clean.example; delete clean.method;
