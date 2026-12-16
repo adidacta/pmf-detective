@@ -507,21 +507,21 @@ var EXAMPLE = {
   function fit(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   function fitAll() { [].forEach.call(document.querySelectorAll('#editor textarea'), fit); }
   var rolesOpen = null;
-  function touched(id) { edits[id] = 1; undo = null; save(); dock(); }
+  function touched(id, key) { var e = edits[id]; if (!e || typeof e !== 'object') e = edits[id] = {}; if (key) e[key] = 1; undo = null; save(); dock(); }
   function field(obj, key, label, big, ownerId, live) {
     var id = 'f-' + ownerId.replace(/\W/g, '') + '-' + key, input = el('textarea', { id: id, value: obj[key] || '', dir: 'auto', rows: big || 1 });
     if (!big) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });   // a one-line field: it wraps, but takes no line breaks
-    input.addEventListener('input', function () { if (!big && /[\r\n]/.test(input.value)) input.value = input.value.replace(/\s*[\r\n]+\s*/g, ' '); obj[key] = input.value; fit(input); touched(ownerId); redrawBranch(ownerId); if (live !== false) first(); });
+    input.addEventListener('input', function () { if (!big && /[\r\n]/.test(input.value)) input.value = input.value.replace(/\s*[\r\n]+\s*/g, ' '); obj[key] = input.value; fit(input); touched(ownerId, ('risk' in obj && 'type' in obj ? 'channel.' : '') + key); redrawBranch(ownerId); if (live !== false) first(); });
     return el('label', { className: 'f', htmlFor: id, text: label }, [input]);
   }
   function slider(obj, key, label, max, ownerId) {
     var id = 's-' + ownerId.replace(/\W/g, '') + '-' + key, out = el('output', { text: obj[key] + '/' + max }), input = el('input', { type: 'range', id: id, min: '1', max: String(max), step: '1', value: String(obj[key]) });
-    input.addEventListener('input', function () { obj[key] = +input.value; out.textContent = input.value + '/' + max; touched(ownerId); redrawBranch(ownerId); first(); var k = document.querySelector('#editor .key b'); if (k) { var n = find(ownerId); k.textContent = n.type === 'exp' ? ice(n.a.experiment).toFixed(1) + '/10' : risk(n.a) + '/25'; } });
+    input.addEventListener('input', function () { obj[key] = +input.value; out.textContent = input.value + '/' + max; touched(ownerId, key); redrawBranch(ownerId); first(); var k = document.querySelector('#editor .key b'); if (k) { var n = find(ownerId); k.textContent = n.type === 'exp' ? ice(n.a.experiment).toFixed(1) + '/10' : risk(n.a) + '/25'; } });
     return el('label', { className: 'sl', htmlFor: id }, [el('span', { text: label }), input, out]);
   }
   function pick(obj, key, label, options, ownerId) {
     var id = 'p-' + ownerId.replace(/\W/g, '') + '-' + key, s = el('select', { id: id }, Object.keys(options).map(function (o) { return el('option', { value: o, text: options[o], selected: o === obj[key] }); }));
-    s.addEventListener('change', function () { obj[key] = s.value; touched(ownerId); tree(); first(); });
+    s.addEventListener('change', function () { obj[key] = s.value; touched(ownerId, ('risk' in obj && 'type' in obj ? 'channel.' : '') + key); tree(); first(); });
     return el('label', { className: 'f', htmlFor: id, text: label }, [s]);
   }
   function askButtons(id, types) {
@@ -603,13 +603,16 @@ var EXAMPLE = {
 
   // ----- the prompt
   function brief(t, n) { t = txt(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
-  function mine() {   // what the founder typed since the last rebuild, one line each
-    var out = [];
+  var FIELD = { experience: 'what they experience', feeling: 'how it makes them feel', name: 'the name', who: 'the filters', trigger: 'what just changed', buyer: 'who decides and pays', user: 'who uses it', 'channel.type': 'how it reaches them', 'channel.name': 'the channel', 'channel.risk': 'the platform risk', status: 'the status', importance: 'importance', evidence: 'evidence', message: 'the message', angle: 'the angle', audience: 'who it is written for', offer: 'the offer', method: 'the method', passMark: 'the pass mark', result: 'the result', verdict: 'the verdict', impact: 'impact', confidence: 'confidence', ease: 'ease', product: 'the product', businessModel: 'the business model', idea: 'the brief' };
+  function mine() {   // what the founder typed since the last rebuild, one line each, naming the fields they touched
+    var out = [], push = out.push.bind(out);
+    out.push = function (line) { var e = edits[cur], ks = e && typeof e === 'object' ? Object.keys(e).map(function (k) { return FIELD[k]; }).filter(Boolean) : []; return push(line + (ks.length ? ' [I changed: ' + ks.join(', ') + ']' : '')); };
+    var cur = null;
     Object.keys(edits).forEach(function (k) {
-      if (k.indexOf('removed ') === 0) { out.push('Removed: ' + k.slice(8)); return; }
-      var x = find(k); if (!x) return; var a = x.a;
+      if (k.indexOf('removed ') === 0) { cur = null; out.push('Removed: ' + k.slice(8)); return; }
+      var x = find(k); if (!x) return; var a = x.a; cur = k;
       if (x.type === 'idea' && txt(state.idea)) out.push('The idea: ' + brief(state.idea, 200));
-      if (x.type === 'icp' && named(a)) out.push(x.label + ': ' + icpTitle(a) + (txt(a.experience) ? '. They experience: "' + brief(a.experience, 160) + '"' : '') + (txt(a.feeling) ? '. They feel: "' + brief(a.feeling, 120) + '"' : ''));
+      if (x.type === 'icp' && named(a)) out.push(x.label + ': ' + icpTitle(a) + (txt(a.experience) ? '. They experience: "' + brief(a.experience, 160) + '"' : '') + (txt(a.feeling) ? '. They feel: "' + brief(a.feeling, 120) + '"' : '') + (txt(a.trigger) ? '. What just changed: "' + brief(a.trigger, 100) + '"' : '') + (a.channel && a.channel.type && a.channel.type !== 'direct' ? '. Reached through ' + (a.channel.type === 'platform' ? 'the platform ' : '') + (txt(a.channel.name) || 'a partner') : ''));
       if (x.type === 'vp' && txt(a.message)) out.push('Value proposition for "' + icpTitle(x.icp) + '": ' + a.message);
       if (x.type === 'offer' && txt(a.offer)) out.push('Offer for "' + brief(a.message, 60) + '": ' + brief(a.offer, 200));
       if (x.type === 'exp' && a.experiment) out.push('Experiment for "' + brief(a.message, 60) + '": ' + (a.experiment.method || 'unnamed') + (a.experiment.verdict !== 'none' ? '. Verdict: ' + VERDICT[a.experiment.verdict] + (txt(a.experiment.result) ? ' (' + brief(a.experiment.result, 120) + ')' : '') : ''));
