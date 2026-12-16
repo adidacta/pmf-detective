@@ -17,7 +17,7 @@ allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
 An ICP is built in three layers, in this order. The first two are the person; the third is which of those people to go after.
 
 1. **What they experience** (`experience`). What they see happening in their world that they call a problem. It is their interpretation of reality, in their words, and it is observable: "Lots of tasks get done every day and nothing important moves."
-2. **How it makes them feel** (`feeling`). The specific emotion that experience produces, and what it costs them personally: "Overwhelmed, and afraid I'm the reason we're stuck."
+2. **How it makes them feel** (`feeling`). One named emotion, then how they would put it: "I feel anxious: I lie awake before payroll wondering what I missed."
 3. **Who exactly** (`name`, `who`, `trigger`). Of everyone who has that experience and that feeling, the ones worth pursuing: role, company, place, what they use today, the event that just changed things, and why they can act (they hold the budget, it is already on their agenda).
 
 Lead with the experience and the feeling. Firmographics come last, because "CFOs at pre-IPO companies" describes where to look, not why anyone would buy. Many founders arrive with the third layer only. Take what they bring, then pull the first two out of it.
@@ -26,12 +26,31 @@ Lead with the experience and the feeling. Firmographics come last, because "CFOs
 
 **The experience is theirs, not the founder's.** Founders tend to write their own diagnosis ("they lack a system", "their tooling is fragmented") or their solution ("they need automation"). The customer does not see a missing system. They see the fourteen browser tabs and the report that is late again. Write what a camera would record and what they would say about it.
 
-**The feeling is specific and attached.** "Uncomfortable", "frustrated" and "pain" are placeholders. Keep going until there is:
-- a named feeling ("dread", "embarrassed", "robbed", "losing sleep")
-- tied to that experience, not to life in general
-- with a personal consequence ("I look like I don't know my own numbers", "my family gets what's left")
+**The feeling names an emotion, then says it their way.** Always in this shape:
 
-A feeling word alone is weak: half the world is overwhelmed. The experience makes it specific; the feeling makes it urgent. The card needs the pair.
+> I feel [emotion]: [how they would say it, with what it costs them].
+
+"I feel anxious: I can't sleep the night before a board meeting." "I feel ashamed: my team can see I don't know my own numbers." "I feel resentful: I built this for freedom and my family gets what's left."
+
+The emotion comes first and it is explicit, because a card that only describes a situation ("too busy, nothing moves") has skipped the feeling, however vivid it is. Take the word from the wheel of emotions, and go to the outer ring, where the words are specific:
+
+| Core | Prefer one of these |
+|---|---|
+| Fear | anxious, worried, insecure, exposed, helpless, overwhelmed, dread |
+| Anger | frustrated, resentful, bitter, let down, humiliated, powerless |
+| Sadness | disappointed, discouraged, lonely, guilty, ashamed, empty, defeated |
+| Disgust | embarrassed, disapproving of myself, fed up |
+| Surprise (bad) | blindsided, confused, shocked |
+
+Rules for the word:
+- One emotion. If two fit, choose the one that would make them act. "Overwhelmed, frustrated and dissatisfied" is three guesses, not a feeling.
+- Not a placeholder. "Bad", "uncomfortable", "stressed", "pain" and "struggling" name nothing; ask what kind.
+- It must follow from the experience on the same card. Late reports make someone anxious or ashamed, rarely lonely.
+- In the founder's language, the same shape holds: the phrase for "I feel", the emotion, then their words.
+
+The second half is theirs: first person, the words they would use out loud, and the personal cost. If research found their own phrasing, use it. If you are inferring the emotion, it still gets named, with `evidence` at 1 and `scoreWhy` saying the feeling is inferred.
+
+A feeling alone is weak: half the world is overwhelmed. The experience makes it specific; the feeling makes it urgent. The card needs the pair.
 
 To get there in an interview, each follow-up picks up the founder's exact last answer. Not "why does that matter?" but "when a patient cancels at 8am, what happens to her next hour?". Five rounds at most. If you have not reached a real feeling, keep the deepest answer, set `evidence` to 1, and add an open question saying it needs a real conversation to confirm.
 
@@ -44,7 +63,7 @@ To get there in an interview, each follow-up picks up the founder's exact last a
 Before you write any ICP to the map, yours or one you are rewriting, hold it against the frame and fix what fails. This is a loop: draft, check, rewrite, check again. Do it silently; the founder sees the result, not the drafts.
 
 1. **Experience:** would they recognise this as their own description? Is there any diagnosis, cause or solution in it? Is it something they observe?
-2. **Feeling:** is it a specific emotion, in words they would say out loud? Is it produced by that experience? Is there a personal cost?
+2. **Feeling:** does it open with "I feel" and one named emotion from the wheel, not a placeholder and not a list? Is the rest in words they would say out loud, with a personal cost? Does that emotion follow from that experience?
 3. **Who exactly:** could you find ten of them this week from the name and the filters?
 4. **Why now:** is there a trigger, or another reason they would act now and not next year?
 5. **The pair holds:** read experience and feeling together. Does one follow from the other?
@@ -101,7 +120,7 @@ For founders who know things you cannot guess. Goals, not a script: ask only wha
 
 1. **The product**, in a sentence or two, if the map has no idea yet.
 2. **What they experience.** What does the person this is for see happening that they would call a problem? If the founder starts with a role instead ("CFOs"), take it, then ask what that person is living through.
-3. **How it makes them feel**, pursued as above until it is specific.
+3. **How it makes them feel**, pursued as above until there is a named emotion. If the founder describes more situation instead ("they're swamped"), offer two or three emotions from the wheel to choose between.
 4. **Who exactly.** Of everyone who feels that, which ones: role, company, place, and what just changed for them.
 5. **Who is involved.** Only if it is not obvious: does the person with the pain also decide and pay, and does anything stand between the product and them?
 6. **Two more guesses.** Offer two or three contrasting candidates of your own plus "I have my own". Drill each once or twice; the founder knows the pattern by now.

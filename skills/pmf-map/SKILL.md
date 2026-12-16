@@ -74,7 +74,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
     {
       "id": "icp1",
       "experience": "What they see happening that they call a problem, as they would describe it. No diagnosis, no solution.",
-      "feeling": "How that makes them feel, in their words: the specific emotion and what it costs them personally",
+      "feeling": "I feel [one named emotion]: [how they would say it, and what it costs them]",
       "name": "The short name on the card: who exactly, specific enough to find ten of them",
       "who": "The filters that narrow it: role, company, place, what they use today, why they can act (budget, it is on their agenda)",
       "trigger": "What just changed that makes them act now. Empty if nothing did.",
@@ -93,7 +93,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
         {
           "id": "vp1",
           "angle": "Pain-led | Outcome-led | Action-led | Identity-led",
-          "message": "The line that should make them stop and say: that's me",
+          "message": "The line that should make them stop and say: that's me. Written from inside their world: nothing about the product or the company.",
           "audience": "buyer | user | (empty). Set it when the ICP has a buyer who is not the user.",
           "status": "guess | chosen | backup | ruledOut",
           "importance": 4,
@@ -175,14 +175,14 @@ How each field should look:
 | Field | Shape |
 |---|---|
 | `experience` | One or two sentences. A scene, not a summary. |
-| `feeling` | One sentence, in their voice. |
+| `feeling` | "I feel [one named emotion]: [how they would say it]." Always opens with the emotion. |
 | `name` | A phrase, under about twelve words. It is the card's title. |
 | `who` | Three to six lines, one filter each: role, company, place, what they use today, why they can act. |
 | `trigger` | One line. Several possible triggers: one per line. |
 | `channel.risk` | One line per risk. |
 | `sceptic` | One or two sentences. |
 | `scoreWhy` | One sentence. |
-| `message` | One line. No list, ever. |
+| `message` | One line. No list, ever. Their world only: no product, company, feature or mechanism. |
 | `offer` | Three lines: "- What you get: ...", "- What it costs: ...", "- What to do: ..." |
 | `experiment.method` | Lines for what, where (the channel by name), how many people it reaches, and how long it runs. |
 | `experiment.passMark` | Three lines: "- Go: ...", "- Iterate: ...", "- Pivot: ...", each with its number and denominator. |

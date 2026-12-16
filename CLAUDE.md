@@ -10,7 +10,7 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
 - **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
-- **Version:** 4.2.0
+- **Version:** 4.2.1
 
 ## The map
 
@@ -84,6 +84,7 @@ Skills are written for current models: they state goals and a quality bar, and t
   - Questions stand alone: all the context is in the question text.
 - **Evidence rules** live in `assumption-research`: open the page, quote exactly, link it, or say "not found". Research always includes a sceptic. No self-awarded scores beyond the map's `evidence` number.
 - **Scores:** `importance` and `evidence` (1 to 5) on assumptions; `impact`, `confidence`, `ease` (1 to 10) on experiments. Claude proposes with a one-line reason in `scoreWhy`; the founder overrides. Risk is computed, never stored.
+- **Two quality gates run before anything reaches the map.** An ICP's feeling opens with "I feel" and one named emotion from the wheel, then their words. A value proposition stays in the customer's world: no product, company, feature or mechanism (the product enters at the offer). The build script prints advisory `CHECK:` lines for both; skills fix their own cards and report the founder's.
 - **Challenge the founder.** Name the weakest assumption. Never close with "trust your gut".
 - **Replies after a change:** three lines or fewer. The map carries the detail.
 - **JSON is camelCase.**
