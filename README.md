@@ -47,13 +47,15 @@ Every card is filled, empty, or locked until the step before it has something in
 2. Press **Copy prompt** and paste it into Claude.
 3. The map comes back filled in. Repeat.
 
-Each assumption shows its risk (how fatal if wrong, times how little you know). Each experiment shows its ICE score (impact, confidence, ease). The three riskiest assumptions sit at the top under **Test first**.
+The page has two tabs. **PMF assumptions** is the map; each customer's messages stay folded until you open them, so you can scan every customer first. **PMF experiments** is your to-do list: what to test first, and every experiment with its pass mark.
+
+Each assumption shows its risk (how fatal if wrong, times how little you know). Each experiment shows its ICE score (impact, confidence, ease).
 
 Ideas you rule out stay on the map as dead ends, with the reason. Clearing or removing anything keeps a numbered version you can restore.
 
 ## What Claude does at each stage
 
-**Who it is for.** Generates six to eight candidate customers, cuts to three, and shows you which were cut and why. Pain is pushed past the surface to what the customer would actually say.
+**Who it is for.** Each customer is framed in three layers: what they experience, how it makes them feel, and who exactly (role, company, what just changed). Claude generates six to eight candidates, checks each against that frame, cuts to three, and shows you which were cut and why.
 
 **Evidence.** Each customer guess gets a researcher and a sceptic whose job is to knock it down. Every finding is quoted exactly and linked, or marked "not found".
 

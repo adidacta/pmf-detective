@@ -10,7 +10,7 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
 - **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
-- **Version:** 4.0.3
+- **Version:** 4.1.0
 
 ## The map
 
@@ -18,6 +18,8 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 Idea → Who it is for (ICP) → Why they care (value proposition) → Offer → Experiment → Product assumptions
        └──────────── market assumptions ────────────┘   └─ validation experiment ─┘   └ locked until a Go ┘
 ```
+
+An ICP is framed in three layers, in this order: what they experience (what they see happening that they call a problem), how it makes them feel, and who exactly (role, company, place, the trigger that makes them act now). `icp-builder` checks every ICP against that frame before it reaches the map.
 
 An ICP card also carries who decides and pays, who uses it, and how it reaches them (directly, through a person, or through a platform), filled in only when the answer is not "the same person, directly". A partner who must be won over gets their own branch. A platform's risk is written on the customer's card.
 
@@ -93,6 +95,8 @@ Skills are written for current models: they state goals and a quality bar, and t
 - The build script replaces the JSON between `/*MAP*/` and `/*MAP_END*/`. Do not move or rename those markers.
 - Founder text sets its own direction (`dir="auto"`), so Hebrew and Arabic align and punctuate correctly. The map itself still flows left to right.
 - It follows adidacta.com's look: near-black, cream text, brass frames, Big Shoulders Display, Instrument Sans and Special Elite. Amber is kept for the one primary action (Copy prompt) and for states (selected, chosen, ticked). Dark only.
+- Two tabs: **PMF assumptions** (the map) and **PMF experiments** (test first, plus every experiment as a list that links back to its card). A third, decisions, is planned.
+- On the map, an ICP's value propositions fold behind one stub until the founder opens them, so every ICP stays in view. Clicking an ICP card opens its branch.
 - Every card is one of three things: filled, empty (Write it / Let Claude suggest), or locked with the reason. A step unlocks when the one before it has content.
 - The prompt it writes begins "Update my PMF map." The `pmf-map` skill triggers on that line; change both together.
 - If you add a field to the map, add it in three places: the schema in `skills/pmf-map/SKILL.md`, `normalise()` and the document writers in `build-map.mjs`, and the playground if it should be visible.

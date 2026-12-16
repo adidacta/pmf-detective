@@ -52,6 +52,24 @@ section { display: grid; gap: .6rem; }
 .guide li.done span { text-decoration: line-through; text-decoration-color: var(--edge); } .guide li.done b { color: var(--go); }
 .guide-x { justify-self: end; font-size: .8rem; }
 .ev { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; } .ev a { color: var(--text); text-decoration-color: var(--edge); text-underline-offset: 3px; } .ev small { color: var(--muted); }
+/* two tabs: the assumptions (the map) and the experiments (what to do next) */
+.tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); }
+.tabs button { font: 900 clamp(.9rem, 3.9vw, 1.2rem)/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: .65rem clamp(.45rem, 2vw, .9rem) .6rem; white-space: nowrap; min-width: 0; margin-bottom: -1px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tabs .count { font: 600 .72rem/1.5 var(--body); letter-spacing: 0; padding: 0 .4rem; border: 1px solid var(--edge); border-radius: 2px; color: var(--text); }
+.panel { display: grid; gap: 1.5rem; } .panel > section { display: grid; gap: .7rem; }
+/* a folded ICP: one stub in place of its value propositions */
+.node.fold { border-style: dashed; background: transparent; }
+.fold .more { font-size: .78rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.fold:hover .more { text-decoration-color: var(--accent); }
+.unfold { align-self: flex-start; margin-top: .55rem; font: inherit; font-size: .78rem; background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; cursor: pointer; white-space: nowrap; } .unfold:hover { color: var(--text); }
+/* the experiments list */
+.xlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.xlist button { display: grid; gap: .3rem; width: 100%; box-sizing: border-box; text-align: start; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; cursor: pointer; }
+.xlist button:hover { border-color: var(--edge); }
+.xlist small { color: var(--muted); font-size: .76rem; } .xlist b { font: 600 .95rem/1.3 var(--body); overflow-wrap: anywhere; } .xlist p { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.empty { margin: 0; font-size: .85rem; color: var(--muted); }
 /* test first: a gallery of the top three */
 .first { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; list-style: none; margin: 0; padding: 0; counter-reset: r; }
 .first li { counter-increment: r; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; }
@@ -201,26 +219,41 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
     <button type="button" class="link guide-x" id="guideX">Hide these steps</button>
   </section>
 
-  <section aria-labelledby="firstH" id="firstSec">
-    <div class="sec-head"><h2 id="firstH">Test first</h2><p class="hint">The riskiest assumptions: most fatal if wrong, least known.</p></div>
-    <ol class="first" id="first"></ol>
-  </section>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tabA" aria-controls="panelA" aria-selected="true">PMF assumptions</button>
+    <button type="button" role="tab" id="tabX" aria-controls="panelX" aria-selected="false">PMF experiments <span class="count" id="xCount" hidden></span></button>
+  </div>
 
-  <section aria-labelledby="mapH">
-    <div class="sec-head"><h2 id="mapH">The map</h2><div class="tools" id="tools"></div></div>
-    <ul class="vers" id="vers" hidden></ul>
-    <div class="board">
-      <div class="canvas">
-        <div class="band market" aria-hidden="true"><span>Market assumptions</span></div>
-        <div class="band valid" aria-hidden="true"><span>Validation experiment</span></div>
-        <div class="band prod" aria-hidden="true"><span>Product assumptions</span></div>
-        <div class="stages" aria-hidden="true">
-          <span class="c0">1 Idea</span><span class="c1">2 Who it is for</span><span class="c2">3 Why they care</span><span class="c3">4 Offer</span><span class="c4">5 Experiment</span><span class="c5">6 Locked until a Go</span>
+  <div class="panel" id="panelA" role="tabpanel" aria-labelledby="tabA">
+    <section>
+      <div class="sec-head"><p class="hint">Who it is for, why they would care, and how each guess gets tested.</p><div class="tools" id="tools"></div></div>
+      <ul class="vers" id="vers" hidden></ul>
+      <div class="board">
+        <div class="canvas">
+          <div class="band market" aria-hidden="true"><span>Market assumptions</span></div>
+          <div class="band valid" aria-hidden="true"><span>Validation experiment</span></div>
+          <div class="band prod" aria-hidden="true"><span>Product assumptions</span></div>
+          <div class="stages" aria-hidden="true">
+            <span class="c0">1 Idea</span><span class="c1">2 Who it is for</span><span class="c2">3 Why they care</span><span class="c3">4 Offer</span><span class="c4">5 Experiment</span><span class="c5">6 Locked until a Go</span>
+          </div>
+          <ul class="tree" id="tree"></ul>
         </div>
-        <ul class="tree" id="tree"></ul>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
+
+  <div class="panel" id="panelX" role="tabpanel" aria-labelledby="tabX" hidden>
+    <section aria-labelledby="firstH">
+      <div class="sec-head"><h2 id="firstH">Test first</h2><p class="hint">The riskiest assumptions: most fatal if wrong, least known.</p></div>
+      <ol class="first" id="first"></ol>
+      <p class="empty" id="firstEmpty" hidden>Nothing to rank yet. Assumptions appear here once the map has an ICP.</p>
+    </section>
+    <section aria-labelledby="xH">
+      <div class="sec-head"><h2 id="xH">Your experiments</h2><p class="hint">Not run yet first, best ICE on top. Click one to open it on the map.</p></div>
+      <ol class="xlist" id="xlist"></ol>
+      <p class="empty" id="xEmpty" hidden>No experiments yet. One appears here when a value proposition has an offer and a test.</p>
+    </section>
+  </div>
 
   <footer class="foot">
     <p>PMF Detective, created by Adi Shmorak, The P/MF Detective, at <a href="https://adidacta.com/?ref=pmf-map" target="_blank" rel="noopener">Adidacta</a>.</p>
@@ -248,7 +281,7 @@ var EXAMPLE = {
   id: "example", version: 4, example: true,
   idea: "A tool that fills cancelled appointment slots for small clinics from a waiting list.",
   icps: [
-    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "Dentists who own a small practice, run the schedule themselves and already pay for a reminder tool.", pain: "Every empty chair is an hour of staff I already paid for.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
+    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "Dentists who own a small practice, run the schedule themselves and already pay for a reminder tool.", experience: "A patient cancels in the morning and the chair sits empty while two staff wait around.", feeling: "Robbed. I am paying people to do nothing, and it happens every week.", trigger: "Just hired a second hygienist, so an empty hour now costs double.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
       valueProps: [
         { id: "vp1", angle: "Outcome-led", message: "A full chair every hour, without chasing anyone", status: "chosen", importance: 4, evidence: 1, scoreWhy: "Untested wording. Nobody has seen it yet.",
           offer: "Join the waiting list for a tool that refills cancelled slots from your own patient list. First month free for the first 20 practices.",
@@ -256,21 +289,32 @@ var EXAMPLE = {
           product: { product: "", businessModel: "" } },
         { id: "vp2", angle: "Pain-led", message: "Stop paying staff to stare at an empty chair", status: "ruledOut", importance: 3, evidence: 1, scoreWhy: "Reads as blaming the owner.", offer: "", experiment: null, product: { product: "", businessModel: "" } }
       ] },
-    { id: "icp2", name: "Office managers at multi-site physio clinics", who: "Managers responsible for utilisation across several locations.", pain: "I get blamed for a number I cannot control.", status: "backup", importance: 4, evidence: 2, scoreWhy: "Real pain, but they need sign-off to buy, which slows any test.",
+    { id: "icp2", name: "Office managers at multi-site physio clinics", who: "Managers responsible for utilisation across several locations.", experience: "Head office sends a utilisation report every Monday and my sites are always under target.", feeling: "Blamed for a number I cannot control.", trigger: "", status: "backup", importance: 4, evidence: 2, scoreWhy: "Real pain, but they need sign-off to buy, which slows any test.",
       valueProps: [
         { id: "vp3", angle: "Identity-led", message: "Hit your utilisation target without being the one who makes the calls", status: "guess", importance: 3, evidence: 1, scoreWhy: "",
           offer: "A 20-minute call to see how three clinics like yours refill slots.",
           experiment: { method: "10 conversations with office managers", passMark: "6 of 10 describe the problem unprompted.", impact: 6, confidence: 4, ease: 4, result: "", verdict: "none" },
           product: { product: "", businessModel: "" } }
       ] },
-    { id: "icp3", name: "Solo therapists in private practice", who: "Therapists working alone with a fixed weekly caseload.", pain: "A missed session is income I never get back.", status: "ruledOut", importance: 2, evidence: 4, scoreWhy: "A cancellation fee already covers the loss.", valueProps: [] }
+    { id: "icp3", name: "Solo therapists in private practice", who: "Therapists working alone with a fixed weekly caseload.", experience: "A client cancels the same day and the hour is gone.", feeling: "Annoyed, but the cancellation fee covers it.", trigger: "", status: "ruledOut", importance: 2, evidence: 4, scoreWhy: "A cancellation fee already covers the loss.", valueProps: [] }
   ]
 };
 
 (function () {
   var KEY = 'pmfmap:' + (MAP.id || 'map') + ':' + MAP.version, state = JSON.parse(JSON.stringify(MAP)), asks = {}, edits = {}, sel = null, seq = 0, fresh = null;
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.state) { state = saved.state; asks = saved.asks || {}; edits = saved.edits || {}; } } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ state: state, asks: asks, edits: edits })); } catch (e) {} }
+  var open = {}, tab = 'A';
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.state) { state = saved.state; asks = saved.asks || {}; edits = saved.edits || {}; open = saved.open || {}; } } catch (e) {}
+  try { if (localStorage.getItem('pmfmap:tab') === 'X') tab = 'X'; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ state: state, asks: asks, edits: edits, open: open })); } catch (e) {} }
+  // Older maps had one "pain" line. It becomes the experience; the feeling is left for the founder or Claude to add.
+  function migrate(st) { (st.icps || []).forEach(function (i) { if (i.pain !== undefined) { if (!i.experience && !i.feeling) i.experience = i.pain; delete i.pain; } }); return st; }
+  migrate(state);
+  // An ICP can be recognised by its short name or, before it has one, by what they experience.
+  function named(i) { return !!(String(i.name || '').trim() || String(i.experience || '').trim()); }
+  function icpTitle(i) { var n = String(i.name || '').trim(), e = String(i.experience || '').trim(); return n || (e.length > 70 ? e.slice(0, 69) + '\u2026' : e) || 'Untitled ICP'; }
+  // Folding: an ICP's value propositions sit behind one stub until the founder opens them, so every ICP stays in view.
+  function isOpen(i) { if (open[i.id] !== undefined) return !!open[i.id]; return state.icps.length <= 1; }   // with several ICPs, every branch starts folded so all of them are in view
+  function icpOf(id) { var base = String(id).split(':')[0]; return state.icps.filter(function (i) { return i.id === base || (i.valueProps || []).some(function (v) { return v.id === base; }); })[0]; }
   var $ = function (id) { return document.getElementById(id); };
   // Earlier versions. Before anything is cleared or removed, the map is copied here with the next number. Numbers never repeat, so copies never overwrite each other.
   var HKEY = 'pmfmap:' + (MAP.id || 'map') + ':versions', hist = { n: 0, list: [] }, undo = null, showVers = false, dlApi = null;
@@ -285,12 +329,12 @@ var EXAMPLE = {
   function restore(v, isUndo) {
     if (isUndo) { hist.list = hist.list.filter(function (x) { return x.n !== v.n; }); try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {} }
     else snapshot('Before going back to v' + v.n);
-    state = JSON.parse(JSON.stringify(v.state)); asks = JSON.parse(JSON.stringify(v.asks || {})); edits = JSON.parse(JSON.stringify(v.edits || {})); sel = null; undo = null; save(); render();
+    state = migrate(JSON.parse(JSON.stringify(v.state))); asks = JSON.parse(JSON.stringify(v.asks || {})); edits = JSON.parse(JSON.stringify(v.edits || {})); open = {}; sel = null; undo = null; save(); render();
   }
   function toMd(s, label) {
     var L = ['# PMF map' + (label ? ', ' + label : ''), '', '## Idea', '', txt(s.idea) || '(empty)', ''];
     s.icps.forEach(function (i, n) {
-      L.push('## ICP ' + (n + 1) + ': ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', ''); if (txt(i.who)) L.push('- Who: ' + i.who); if (txt(i.pain)) L.push('- Pain: ' + i.pain); if (txt(i.buyer)) L.push('- Decides and pays: ' + i.buyer); if (txt(i.user)) L.push('- Uses it: ' + i.user); if (i.channel && i.channel.type && i.channel.type !== 'direct') L.push('- Reaches them through: ' + (txt(i.channel.name) || (i.channel.type === 'platform' ? 'a platform' : 'a partner')) + (txt(i.channel.risk) ? '. Risk: ' + i.channel.risk : ''));
+      L.push('## ICP ' + (n + 1) + ': ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', ''); if (txt(i.experience)) L.push('- They experience: ' + i.experience); if (txt(i.feeling)) L.push('- They feel: ' + i.feeling); if (txt(i.who)) L.push('- Who exactly: ' + i.who); if (txt(i.trigger)) L.push('- What just changed: ' + i.trigger); if (txt(i.buyer)) L.push('- Decides and pays: ' + i.buyer); if (txt(i.user)) L.push('- Uses it: ' + i.user); if (i.channel && i.channel.type && i.channel.type !== 'direct') L.push('- Reaches them through: ' + (txt(i.channel.name) || (i.channel.type === 'platform' ? 'a platform' : 'a partner')) + (txt(i.channel.risk) ? '. Risk: ' + i.channel.risk : ''));
       L.push('- Risk: ' + risk(i) + '/25 (importance ' + i.importance + '/5, evidence ' + i.evidence + '/5)', '');
       (i.valueProps || []).forEach(function (v) {
         L.push('### Value proposition: ' + (v.message || 'Untitled') + ' [' + STATUS[v.status] + ']', ''); if (txt(v.offer)) L.push('- Offer: ' + v.offer);
@@ -320,7 +364,7 @@ var EXAMPLE = {
   var STATUS = { guess: 'Guess', chosen: 'Chosen', backup: 'Backup', ruledOut: 'Ruled out' };
   var VERDICT = { none: 'Not run yet', go: 'Go', iterate: 'Iterate', pivot: 'Pivot' };
   var CHANNEL = { direct: 'Directly', person: 'Through someone who has to say yes (reseller, coach, partner)', platform: 'Through a platform (marketplace, app store)' }, AUDIENCE = { '': 'Not set', buyer: 'The one who decides and pays', user: 'The one who uses it' };
-  var ASKS = { roles: 'Work out who decides, who uses it and the channel', research: 'Research it, with a sceptic', valueProps: 'Suggest value propositions', kill: 'Run the kill tests on this message', offer: 'Rewrite the offer', experiment: 'Redesign the experiment', score: 'Propose scores', product: 'Draft the product assumptions' };
+  var ASKS = { check: 'Check this ICP against the frame', roles: 'Work out who decides, who uses it and the channel', research: 'Research it, with a sceptic', valueProps: 'Suggest value propositions', kill: 'Run the kill tests on this message', offer: 'Rewrite the offer', experiment: 'Redesign the experiment', score: 'Propose scores', product: 'Draft the product assumptions' };
   function newId() { return 'n' + (++seq) + Date.now().toString(36); }
 
   // Scoring. Risk: how fatal if wrong, times how little we know (1 to 25). ICE: average of impact, confidence, ease (1 to 10).
@@ -335,7 +379,7 @@ var EXAMPLE = {
   function nodes() {
     var out = [{ id: 'idea', type: 'idea', label: 'the idea', title: state.idea }];
     state.icps.forEach(function (i, n) {
-      out.push({ id: i.id, type: 'icp', a: i, label: 'ICP ' + (n + 1), title: i.name || 'Untitled ICP' });
+      out.push({ id: i.id, type: 'icp', a: i, label: 'ICP ' + (n + 1), title: icpTitle(i) });
       (i.valueProps || []).forEach(function (v) {
         out.push({ id: v.id, type: 'vp', a: v, icp: i, label: 'the value proposition for ICP ' + (n + 1), title: v.message || 'Untitled value proposition' });
         out.push({ id: v.id + ':o', type: 'offer', a: v, icp: i, label: 'the offer for', title: v.message || 'Untitled value proposition' });
@@ -351,10 +395,20 @@ var EXAMPLE = {
   // Test first: the three riskiest live assumptions. Each shows its risk, and its experiment's ICE when it has one.
   function first() {
     var list = $('first'); list.textContent = '';
-    var live = nodes().filter(function (x) { return (x.type === 'icp' || x.type === 'vp') && x.a.status !== 'ruledOut' && !(x.icp && x.icp.status === 'ruledOut') && txt(x.type === 'icp' ? x.a.name : x.a.message); });
+    var live = nodes().filter(function (x) { return (x.type === 'icp' || x.type === 'vp') && x.a.status !== 'ruledOut' && !(x.icp && x.icp.status === 'ruledOut') && (x.type === 'icp' ? named(x.a) : txt(x.a.message)); });
     live.sort(function (x, y) { return risk(y.a) - risk(x.a); });
     live.slice(0, 3).forEach(function (x) { var e = x.type === 'vp' && x.a.experiment; list.appendChild(el('li', {}, [el('small', { text: x.type === 'icp' ? x.label : 'Value proposition' }), el('b', { text: x.title, dir: 'auto' }), el('span', { className: 'chips' }, [level(x.a), chip('Risk', risk(x.a) + '/25')].concat(e ? [chip('Experiment ICE', ice(e).toFixed(1) + '/10')] : []))])); });
-    $('firstSec').hidden = !live.length;
+    $('firstEmpty').hidden = !!live.length; experiments();
+  }
+  function showTab(t) { tab = t; try { localStorage.setItem('pmfmap:tab', t); } catch (e) {} ['A', 'X'].forEach(function (k) { $('tab' + k).setAttribute('aria-selected', String(k === t)); $('panel' + k).hidden = k !== t; }); if (t === 'A') edges(); }
+  function goTo(id) { showTab('A'); select(id); var n = document.querySelector('.node[data-id="' + id + '"]'); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
+  // PMF experiments: every experiment on the map as a to-do list. Not run yet first, best ICE on top.
+  function experiments() {
+    var list = $('xlist'), all = nodes().filter(function (x) { return x.type === 'exp' && x.a.experiment && x.a.status !== 'ruledOut' && x.icp.status !== 'ruledOut'; }); list.textContent = '';
+    all.sort(function (x, y) { var a = x.a.experiment, b = y.a.experiment, ra = a.verdict === 'none' ? 0 : 1, rb = b.verdict === 'none' ? 0 : 1; return ra - rb || ice(b) - ice(a); });
+    all.forEach(function (x) { var e = x.a.experiment, b = el('button', { type: 'button' }, [el('small', { dir: 'auto', text: 'For ' + icpTitle(x.icp) + ' \u00b7 \u201c' + brief(x.a.message, 90) + '\u201d' }), el('b', { dir: 'auto', text: e.method || 'Unnamed experiment' }), e.passMark ? el('p', { dir: 'auto', text: 'Pass mark: ' + e.passMark }) : null, e.result ? el('p', { dir: 'auto', text: 'What happened: ' + e.result }) : null, el('span', { className: 'chips' }, [el('span', { className: 'pill v-' + e.verdict, text: VERDICT[e.verdict] }), chip('ICE', ice(e).toFixed(1) + '/10')])]);
+      b.addEventListener('click', function () { goTo(x.id); }); list.appendChild(el('li', {}, [b])); });
+    $('xEmpty').hidden = !!all.length; var todo = all.filter(function (x) { return x.a.experiment.verdict === 'none'; }).length; $('xCount').hidden = !todo; $('xCount').textContent = String(todo);
   }
   // First run: three steps, shown until the map has its first value proposition or the founder hides them.
   function guideDone() { try { return localStorage.getItem('pmfmap:guide') === 'done'; } catch (e) { return false; } }
@@ -379,7 +433,7 @@ var EXAMPLE = {
   function content(x) {   // what a filled card shows, by type
     var a = x.a, e = a && a.experiment;
     if (x.type === 'idea') return { parts: [part('kind', 'Idea'), part('sub' + (txt(state.idea) ? ' on' : ''), state.idea || 'Start here: describe the idea')] };
-    if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', a.name || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)].concat(roleTags(a))))] };
+    if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', x.title), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)].concat(roleTags(a))))] };
     if (x.type === 'vp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', 'Value proposition' + (a.angle ? ' · ' + a.angle : '') + (a.audience === 'buyer' ? ' · for the buyer' : a.audience === 'user' ? ' · for the user' : '')), part('ttl', a.message || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
     if (x.type === 'offer') return { parts: [part('kind', 'Offer'), part('sub on', a.offer)] };
     if (x.type === 'exp') return { parts: [part('kind', 'Experiment'), part('ttl', e.method || 'Unnamed experiment'), el('span', { className: 'chips' }, [part('pill v-' + e.verdict, VERDICT[e.verdict]), chip('ICE', ice(e).toFixed(1) + '/10')]), e.result ? part('sub on', e.result) : null] };
@@ -420,16 +474,24 @@ var EXAMPLE = {
         return li(2, v.id, nodeBtn(by[v.id]), [li(3, null, offer, [li(4, null, exp, v.experiment ? [li(5, null, nodeBtn(by[v.id + ':p']))] : [])])]);
       });
       var nv = 'new:vp:' + i.id;
-      vpLis.push(li(2, null, slot(nv, (i.valueProps || []).length ? 'Another value proposition' : 'Value proposition', txt(i.name) ? '' : 'Say who this ICP is first', function () { var v = { id: newId(), angle: '', message: '', status: 'guess', importance: 3, evidence: 1, offer: '', experiment: null, product: { product: '', businessModel: '' } }; i.valueProps = i.valueProps || []; i.valueProps.push(v); edits[v.id] = 1; fresh = v.id; save(); tree(); first(); select(v.id); }), chain(3, nv, [['o', 'Offer'], ['x', 'Experiment']])));
+      vpLis.push(li(2, null, slot(nv, (i.valueProps || []).length ? 'Another value proposition' : 'Value proposition', named(i) ? '' : 'Say what they experience first', function () { var v = { id: newId(), angle: '', message: '', status: 'guess', importance: 3, evidence: 1, offer: '', experiment: null, product: { product: '', businessModel: '' } }; i.valueProps = i.valueProps || []; i.valueProps.push(v); edits[v.id] = 1; fresh = v.id; save(); tree(); first(); select(v.id); }), chain(3, nv, [['o', 'Offer'], ['x', 'Experiment']])));
+      var count = (i.valueProps || []).length;
+      if (count && !isOpen(i)) {   // folded: one stub stands in for every value proposition
+        var lead = (i.valueProps.filter(function (v) { return v.status === 'chosen'; })[0] || i.valueProps[0]), tests = i.valueProps.filter(function (v) { return v.experiment; }).length;
+        var stub = el('button', { type: 'button', className: 'node fold' }, [part('kind', count + (count === 1 ? ' value proposition' : ' value propositions') + (tests ? ' \u00b7 ' + tests + (tests === 1 ? ' experiment' : ' experiments') : '')), part('sub on', lead.message || 'Untitled'), el('span', { className: 'more', text: count === 1 ? 'Show it' : 'Show all ' + count })]);
+        stub.setAttribute('aria-expanded', 'false'); stub.addEventListener('click', function () { open[i.id] = true; save(); gate = gates(); tree(); });
+        return li(1, i.id, nodeBtn(by[i.id]), [li(2, null, stub)]);
+      }
+      if (count) { var hide = el('button', { type: 'button', className: 'unfold', text: 'Fold ' + by[i.id].label }); hide.setAttribute('aria-expanded', 'true'); hide.addEventListener('click', function () { open[i.id] = false; if (sel && icpOf(sel) === i && sel !== i.id) sel = null; save(); gate = gates(); tree(); editor(); }); vpLis.push(li(2, null, hide)); }
       return li(1, i.id, nodeBtn(by[i.id]), vpLis);
     });
-    icpLis.push(li(1, null, slot('new:icp', state.icps.length ? 'Another ICP' : 'Who it is for (ICP)', txt(state.idea) ? '' : 'Describe the idea first', function () { var i = { id: newId(), name: '', who: '', pain: '', status: 'guess', importance: 3, evidence: 1, valueProps: [] }; state.icps.push(i); edits[i.id] = 1; fresh = i.id; save(); tree(); first(); select(i.id); }), chain(2, 'new:icp', [['vp', 'Value proposition'], ['o', 'Offer'], ['x', 'Experiment']])));
+    icpLis.push(li(1, null, slot('new:icp', state.icps.length ? 'Another ICP' : 'Who it is for (ICP)', txt(state.idea) ? '' : 'Describe the idea first', function () { var i = { id: newId(), name: '', experience: '', feeling: '', who: '', trigger: '', status: 'guess', importance: 3, evidence: 1, valueProps: [] }; state.icps.push(i); edits[i.id] = 1; fresh = i.id; save(); tree(); first(); select(i.id); }), chain(2, 'new:icp', [['vp', 'Value proposition'], ['o', 'Offer'], ['x', 'Experiment']])));
     t.textContent = ''; t.appendChild(li(0, null, nodeBtn(by.idea), icpLis));
     board.scrollLeft = keep[0]; board.scrollTop = keep[1]; window.scrollTo(keep[2], keep[3]); fresh = null; edges();
   }
   // Redraw one card in place (while typing), leaving everything else exactly where it is. If typing just unlocked the next step, redraw the map.
   var gate = '';
-  function gates() { return [txt(state.idea) ? 1 : 0].concat(state.icps.map(function (i) { return (txt(i.name) ? 1 : 0) + (i.valueProps || []).map(function (v) { return (txt(v.message) ? 1 : 0) + '' + (txt(v.offer) ? 1 : 0); }).join(''); })).join('|'); }
+  function gates() { return [txt(state.idea) ? 1 : 0].concat(state.icps.map(function (i) { return (named(i) ? 1 : 0) + (isOpen(i) ? 'o' : 'c') + (i.valueProps || []).map(function (v) { return (txt(v.message) ? 1 : 0) + '' + (txt(v.offer) ? 1 : 0); }).join(''); })).join('|'); }
   function redraw(id) { var x = find(id), old = x && document.querySelector('.node[data-id="' + id + '"]'); if (old && old.tagName === 'BUTTON') old.replaceWith(nodeBtn(x)); }
   function redrawBranch(id) { var g = gates(); if (g !== gate) { gate = g; tree(); return; } var base = id.split(':')[0]; [base, base + ':o', base + ':x', base + ':p'].forEach(redraw); }
 
@@ -468,7 +530,7 @@ var EXAMPLE = {
     ed.textContent = ''; ed.scrollTop = 0;
     var close = el('button', { type: 'button', className: 'x', text: 'Close' }); close.addEventListener('click', function () { select(null); });
     var head = { idea: 'The idea', icp: x.label, vp: 'Value proposition', offer: 'Offer', exp: 'Experiment', product: 'Product assumptions' }[x.type];
-    ed.appendChild(el('div', { className: 'ed-head' }, [el('div', {}, [el('p', { className: 'eyebrow', text: x.type === 'idea' || x.type === 'icp' ? 'Market assumption' : x.type === 'vp' ? 'Market assumption \u00b7 for ' + (x.icp.name || 'Untitled ICP') : 'For: ' + (x.a.message || 'Untitled value proposition') }), el('h2', { text: head })]), close]));
+    ed.appendChild(el('div', { className: 'ed-head' }, [el('div', {}, [el('p', { className: 'eyebrow', text: x.type === 'idea' || x.type === 'icp' ? 'Market assumption' : x.type === 'vp' ? 'Market assumption \u00b7 for ' + icpTitle(x.icp) : 'For: ' + (x.a.message || 'Untitled value proposition') }), el('h2', { text: head })]), close]));
     var a = x.a, kids = [];
     function scores() { return el('div', { className: 'box' }, [slider(a, 'importance', 'Importance: how fatal if this is wrong', 5, a.id), slider(a, 'evidence', 'Evidence: how much you actually know', 5, a.id), el('span', { className: 'chips' }, [chip('Risk', risk(a) + '/25', true)]), a.scoreWhy ? el('p', { className: 'why', dir: 'auto', text: 'Claude\u2019s reason: ' + a.scoreWhy }) : null]); }
     function evidence() {
@@ -488,13 +550,13 @@ var EXAMPLE = {
       if (c.type !== 'direct') inner.push(field(c, 'name', c.type === 'platform' ? 'Which platform' : 'Who they are', 0, a.id, false));
       if (c.type === 'platform') inner.push(field(c, 'risk', 'What the platform could do to you: fees, visibility, rule changes', 2, a.id, false));
       if (c.type === 'person') { var add = el('button', { type: 'button', className: 'x', text: 'Add them as their own branch' });
-        add.addEventListener('click', function () { var id = 'icp' + Date.now().toString(36); state.icps.push({ id: id, name: txt(c.name) || 'Channel partner', who: 'The channel for: ' + (a.name || 'this ICP') + '. They have to say yes before the customer ever sees the offer.', pain: '', status: 'guess', importance: 4, evidence: 1, scoreWhy: '', valueProps: [] }); fresh = id; touched(id); tree(); first(); select(id); });
+        add.addEventListener('click', function () { var id = 'icp' + Date.now().toString(36); state.icps.push({ id: id, name: txt(c.name) || 'Channel partner', who: 'The channel for: ' + icpTitle(a) + '. They have to say yes before the customer ever sees the offer.', experience: '', feeling: '', trigger: '', status: 'guess', importance: 4, evidence: 1, scoreWhy: '', valueProps: [] }); fresh = id; touched(id); tree(); first(); select(id); });
         inner.push(el('p', { className: 'why', text: 'A partner has their own reason to say yes or no. If you have to win them over, give them their own branch.' }), add); }
       var d = el('details', { className: 'roles' }, [el('summary', { text: 'Who decides, who uses it, how it reaches them' }), el('div', { className: 'in' }, inner)]);
       d.open = !!(txt(a.buyer) || txt(a.user) || c.type !== 'direct' || rolesOpen === a.id); d.addEventListener('toggle', function () { rolesOpen = d.open ? a.id : null; fitAll(); }); return d;
     }
     if (x.type === 'idea') kids = [field(state, 'idea', 'The idea, in one line', 3, 'idea')];
-    if (x.type === 'icp') kids = [field(a, 'name', 'Who is it for', 0, a.id), field(a, 'who', 'The filters that narrow it', 2, a.id, false), field(a, 'pain', 'The pain, in their words', 2, a.id, false), roles(), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['roles', 'research', 'valueProps', 'score'])];
+    if (x.type === 'icp') kids = [field(a, 'experience', 'What they experience: what they see happening that they call a problem', 2, a.id), field(a, 'feeling', 'How it makes them feel, in their words', 1, a.id, false), field(a, 'name', 'Who exactly: the short name for this card', 0, a.id), field(a, 'who', 'The filters that narrow it: role, company, place, what they use today', 2, a.id, false), field(a, 'trigger', 'What just changed that makes them act now', 1, a.id, false), roles(), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['check', 'roles', 'research', 'valueProps', 'score'])];
     if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care (the message)', 2, a.id), field(a, 'angle', 'Angle', 0, a.id)].concat(txt(x.icp.buyer) || txt(x.icp.user) ? [pick(a, 'audience', 'Who this message is written for', AUDIENCE, a.id)] : []).concat([ pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])]);
     if (x.type === 'offer') kids = [field(a, 'offer', 'The offer you will pitch them, in full', 7, x.id, false)].concat(txt(a.offer) ? [askButtons(x.id, ['offer'])] : []);
     if (x.type === 'exp') {
@@ -523,6 +585,7 @@ var EXAMPLE = {
   }
   function select(id) {
     var was = sel; sel = id;
+    var owner = id && icpOf(id); if (owner && (owner.valueProps || []).length && !isOpen(owner)) { open[owner.id] = true; save(); gate = gates(); tree(); }
     if (was && /:o$/.test(was) && was !== id) tree();
     [].forEach.call(document.querySelectorAll('.node[aria-current]'), function (n) { n.removeAttribute('aria-current'); });
     var n = id && document.querySelector('.node[data-id="' + id + '"]'); if (n) n.setAttribute('aria-current', 'true');
@@ -538,8 +601,8 @@ var EXAMPLE = {
       if (k.indexOf('removed ') === 0) { out.push('Removed: ' + k.slice(8)); return; }
       var x = find(k); if (!x) return; var a = x.a;
       if (x.type === 'idea' && txt(state.idea)) out.push('The idea: ' + brief(state.idea, 200));
-      if (x.type === 'icp' && txt(a.name)) out.push(x.label + ': ' + a.name + (txt(a.pain) ? '. Pain: "' + brief(a.pain, 160) + '"' : ''));
-      if (x.type === 'vp' && txt(a.message)) out.push('Value proposition for "' + (x.icp.name || 'Untitled ICP') + '": ' + a.message);
+      if (x.type === 'icp' && named(a)) out.push(x.label + ': ' + icpTitle(a) + (txt(a.experience) ? '. They experience: "' + brief(a.experience, 160) + '"' : '') + (txt(a.feeling) ? '. They feel: "' + brief(a.feeling, 120) + '"' : ''));
+      if (x.type === 'vp' && txt(a.message)) out.push('Value proposition for "' + icpTitle(x.icp) + '": ' + a.message);
       if (x.type === 'offer' && txt(a.offer)) out.push('Offer for "' + brief(a.message, 60) + '": ' + brief(a.offer, 200));
       if (x.type === 'exp' && a.experiment) out.push('Experiment for "' + brief(a.message, 60) + '": ' + (a.experiment.method || 'unnamed') + (a.experiment.verdict !== 'none' ? '. Verdict: ' + VERDICT[a.experiment.verdict] + (txt(a.experiment.result) ? ' (' + brief(a.experiment.result, 120) + ')' : '') : ''));
       if (x.type === 'product' && (txt(a.product.product) || txt(a.product.businessModel))) out.push('Product assumptions for "' + brief(a.message, 60) + '"');
@@ -551,7 +614,7 @@ var EXAMPLE = {
     if (q('new:icp')) { var more = ['new:icp>vp', 'new:icp>vp>o', 'new:icp>vp>o>x'].filter(q).length, extra = ['a value proposition', 'a value proposition and the offer', 'a value proposition, the offer and the experiment'][more - 1];
       out.push((state.icps.length ? 'Suggest one more ICP, a different kind of person from the ones on the map.' : 'Suggest three ICPs, each a different kind of person, and say which you would pursue first.') + (extra ? ' For ' + (state.icps.length ? 'it' : 'the one you would pursue first') + ', also suggest ' + extra + '.' : '')); }
     state.icps.forEach(function (i, n) {
-      var nv = 'new:vp:' + i.id, who = 'ICP ' + (n + 1) + ' "' + (i.name || 'Untitled') + '"';
+      var nv = 'new:vp:' + i.id, who = 'ICP ' + (n + 1) + ' "' + icpTitle(i) + '"';
       if (q(nv)) { var has = (i.valueProps || []).length, m = [nv + '>o', nv + '>o>x'].filter(q).length;
         out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
       (i.valueProps || []).forEach(function (v) {
@@ -565,8 +628,9 @@ var EXAMPLE = {
   function prompt() {
     var lines = ['Update my PMF map.', ''], todo = fills(), added = mine();
     Object.keys(asks).forEach(function (k) { var id = k.split('|')[0], t = k.split('|')[1], x = find(id); if (!x || t === 'suggest') return; var what = x.label + ' "' + x.title + '"';
-      todo.push(t === 'roles' ? 'For ' + what + ', work out who decides and pays, who uses it, and how it reaches them: directly, through someone who has to say yes, or through a platform. For a platform, write what it could do to me (fees, visibility, rule changes).'
-        : t === 'research' ? 'Research ' + what + ': find evidence for the pain with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
+      todo.push(t === 'check' ? 'Check ' + what + ' against the ICP frame and fix what fails, keeping my meaning: is the experience something they would see for themselves, with no diagnosis or solution in it; is the feeling specific and tied to that experience; could I find ten of them this week; is there a reason they would act now. Tell me in a line which parts you changed.'
+        : t === 'roles' ? 'For ' + what + ', work out who decides and pays, who uses it, and how it reaches them: directly, through someone who has to say yes, or through a platform. For a platform, write what it could do to me (fees, visibility, rule changes).'
+        : t === 'research' ? 'Research ' + what + ': find evidence that they experience this and feel this way, with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
         : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why.'
         : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise something the product does not do. Rewrite it if it fails.'
         : t === 'offer' ? 'Rewrite the offer for "' + x.title + '": what they get, what it costs them, and what they do next. Plain words, a few sentences.'
@@ -587,7 +651,7 @@ var EXAMPLE = {
     var out = [];
     Object.keys(edits).forEach(function (k) { var x = find(k); if (!x) return; var a = x.a, id = null;
       if (x.type === 'idea' && txt(state.idea) && !state.icps.length) id = 'new:icp';
-      if (x.type === 'icp' && txt(a.name) && a.status !== 'ruledOut' && !(a.valueProps || []).length) id = 'new:vp:' + a.id;
+      if (x.type === 'icp' && named(a) && a.status !== 'ruledOut' && !(a.valueProps || []).length) id = 'new:vp:' + a.id;
       if (x.type === 'vp' && txt(a.message) && a.status !== 'ruledOut' && !txt(a.offer)) id = a.id + ':o';
       if (x.type === 'offer' && txt(a.offer) && !a.experiment) id = a.id + ':x';
       if (id && !queued(id) && out.indexOf(id) < 0) out.push(id); });
@@ -599,10 +663,10 @@ var EXAMPLE = {
     var empty = !txt(state.idea) && !state.icps.length;
     if (undo) { t.appendChild(document.createTextNode(undo.text)); linkBtn('Undo', function () { restore(undo.v, true); }); }
     else if (empty) t.appendChild(document.createTextNode('Start with the idea. Each step opens when the one before it has something in it.'));
-    else t.appendChild(document.createTextNode((state.example ? 'This is an example. ' : '') + (boardEl.classList.contains('pan') ? 'Click a card to edit. Drag the map to move it.' : 'Click a card to edit.')));
-    if (empty) linkBtn('Load the example', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); state.id = MAP.id; state.version = MAP.version; asks = {}; edits = {}; sel = null; undo = null; save(); render(); });
+    else t.appendChild(document.createTextNode((state.example ? 'This is an example. ' : '') + (boardEl.classList.contains('pan') ? 'Click a card to edit. Drag the background to move.' : 'Click a card to edit.')));
+    if (empty) linkBtn('Load the example', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); state.id = MAP.id; state.version = MAP.version; asks = {}; edits = {}; open = {}; sel = null; undo = null; save(); render(); });
     // No "are you sure": the board is copied to a numbered version first, and Undo sits right here.
-    else linkBtn('Start from scratch', function () { var kept = snapshot('Cleared the board'); state = { id: MAP.id, version: MAP.version, idea: '', icps: [] }; asks = {}; edits = {}; sel = null; save(); render(); undo = kept ? { text: 'Board cleared. Kept as v' + kept.n + '.', v: kept } : null; select('idea'); tools(); });
+    else linkBtn('Start from scratch', function () { var kept = snapshot('Cleared the board'); state = { id: MAP.id, version: MAP.version, idea: '', icps: [] }; asks = {}; edits = {}; open = {}; sel = null; save(); render(); undo = kept ? { text: 'Board cleared. Kept as v' + kept.n + '.', v: kept } : null; select('idea'); tools(); });
     linkBtn('Versions' + (hist.list.length ? ' (' + hist.list.length + ')' : ''), function () { showVers = !showVers; vers(); }).setAttribute('aria-expanded', String(showVers));
     vers();
   }
@@ -621,8 +685,9 @@ var EXAMPLE = {
     $('prompt').textContent = prompt(); tools(); guide(); if (typeof dockSize === 'function') dockSize();
   }
   function dockSize() { document.documentElement.style.setProperty('--dock-h', document.querySelector('.dock').offsetHeight + 'px'); }
-  function render() { $('tag').textContent = state.example ? 'example data' : 'your map'; gate = gates(); tree(); first(); editor(); dock(); dockSize(); }
+  function render() { $('tag').textContent = state.example ? 'example data' : 'your map'; showTab(tab); gate = gates(); tree(); first(); editor(); dock(); dockSize(); }
 
+  $('tabA').addEventListener('click', function () { showTab('A'); }); $('tabX').addEventListener('click', function () { showTab('X'); });
   $('guideX').addEventListener('click', function () { try { localStorage.setItem('pmfmap:guide', 'done'); } catch (e) {} $('guideSec').hidden = true; });
   $('year').textContent = String(new Date().getFullYear());
   window.addEventListener('resize', function () { dockSize(); fitAll(); if (edges()) tools(); });

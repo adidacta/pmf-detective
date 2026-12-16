@@ -41,8 +41,9 @@ function normalise(m) {
   const out = { ...m, id: txt(m.id) || newId('map'), version: num(m.version, 0, 1e9, 0), idea: txt(m.idea), icps: Array.isArray(m.icps) ? m.icps : [] };
   delete out.example; delete out.method;
   out.openQuestions = Array.isArray(m.openQuestions) ? m.openQuestions.map(txt).filter(Boolean) : [];
-  out.icps = out.icps.map((i) => ({
-    ...i, id: id(i.id, 'icp'), name: txt(i.name), who: txt(i.who), pain: txt(i.pain), buyer: txt(i.buyer), user: txt(i.user), channel: channel(i.channel),
+  out.icps = out.icps.map(({ pain, ...i }) => ({
+    // "pain" is the field older maps used. It becomes the experience when the new fields are empty.
+    ...i, id: id(i.id, 'icp'), name: txt(i.name), experience: txt(i.experience) || (txt(i.feeling) ? '' : txt(pain)), feeling: txt(i.feeling), who: txt(i.who), trigger: txt(i.trigger), buyer: txt(i.buyer), user: txt(i.user), channel: channel(i.channel),
     status: STATUS[i.status] ? i.status : 'guess', importance: num(i.importance, 1, 5, 3), evidence: num(i.evidence, 1, 5, 1), scoreWhy: txt(i.scoreWhy),
     findings: Array.isArray(i.findings) ? i.findings : [], language: Array.isArray(i.language) ? i.language : [], channels: Array.isArray(i.channels) ? i.channels : [], sceptic: txt(i.sceptic),
     valueProps: (Array.isArray(i.valueProps) ? i.valueProps : []).map((v) => {
@@ -66,9 +67,11 @@ const byStatus = (a, b) => order[a.status] - order[b.status];
 function icpDoc(m) {
   const L = ['# ICP: who it is for', '', NOTE, '', '**Idea:** ' + (m.idea || '(not written yet)'), ''];
   [...m.icps].sort(byStatus).forEach((i) => {
-    L.push('## ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', '');
-    if (i.who) L.push('**Who they are:** ' + i.who, '');
-    if (i.pain) L.push('**Their pain, in their words:** "' + i.pain + '"', '');
+    L.push('## ' + (i.name || i.experience || 'Untitled') + ' [' + STATUS[i.status] + ']', '');
+    if (i.experience) L.push('**What they experience:** ' + i.experience, '');
+    if (i.feeling) L.push('**How it makes them feel:** "' + i.feeling + '"', '');
+    if (i.who) L.push('**Who exactly:** ' + i.who, '');
+    if (i.trigger) L.push('**What just changed for them:** ' + i.trigger, '');
     if (i.buyer) L.push('**Who decides and pays:** ' + i.buyer, '');
     if (i.user) L.push('**Who uses it:** ' + i.user, '');
     if (i.channel.type !== 'direct') L.push('**How it reaches them:** ' + CHANNEL[i.channel.type] + (i.channel.name ? ' (' + i.channel.name + ')' : '') + (i.channel.risk ? '. Risk: ' + i.channel.risk : ''), '');

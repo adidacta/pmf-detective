@@ -51,6 +51,8 @@ You never write version numbers, history files, the playground or the documents 
 
 After every build, the founder should be looking at the new map without doing anything.
 
+The page has two tabs: **PMF assumptions** (the map, where each ICP's value propositions fold behind one stub until opened) and **PMF experiments** (what to test first, and every experiment as a list). You do not control either; both are drawn from the map.
+
 - **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same. The page has a Download .md button; if the publishing tool lets a page declare a `downloads` capability, declare it when you publish. Either way, say nothing to the founder about capabilities or which buttons may not work: Copy prompt is the one that matters and it always works.
 - **Otherwise (a terminal):** run the build with `--open`. The script can ask the system to open a browser but cannot tell whether one appeared, so the first time, give the founder the file path in one line as well. In a remote or headless session nothing will open: say so and give the path.
 
@@ -69,9 +71,11 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
   "icps": [
     {
       "id": "icp1",
-      "name": "Who it is for, specific enough to find ten of them",
-      "who": "The filters that narrow it: stage, tools, a recent trigger, what they use today",
-      "pain": "The pain in their words, at emotional depth",
+      "experience": "What they see happening that they call a problem, as they would describe it. No diagnosis, no solution.",
+      "feeling": "How that makes them feel, in their words: the specific emotion and what it costs them personally",
+      "name": "The short name on the card: who exactly, specific enough to find ten of them",
+      "who": "The filters that narrow it: role, company, place, what they use today, why they can act (budget, it is on their agenda)",
+      "trigger": "What just changed that makes them act now. Empty if nothing did.",
       "buyer": "Who decides and pays, only if that is not the user. Otherwise empty.",
       "user": "Who uses it, only if that is not the buyer. Otherwise empty.",
       "channel": { "type": "direct | person | platform", "name": "the reseller, coach, marketplace or app store", "risk": "for a platform: what it could do to the founder" },
@@ -80,7 +84,7 @@ camelCase throughout. Unknown fields are preserved, so add nothing the schema do
       "evidence": 2,
       "scoreWhy": "One line: why these scores. For ruledOut: why it was ruled out.",
       "findings": [{ "quote": "exact words", "claim": "what it shows", "source": "where it came from", "url": "https://… (omit for the founder's own data)", "kind": "for | against" }],
-      "language": ["phrases they use about the pain or themselves"],
+      "language": ["phrases they use about the experience, the feeling or themselves"],
       "channels": ["where they can be reached, named precisely"],
       "sceptic": "The strongest case against this ICP, in one or two lines",
       "valueProps": [
@@ -120,7 +124,7 @@ The playground writes this prompt. It has three parts: what the founder typed si
 
 1. **Save their map first.** Write the JSON from the prompt to `pmf/map.json` exactly as given. Their wording, scores, statuses and results are theirs. Do not improve them.
 2. **Do only what the numbered list asks.** Each request maps to a skill; follow that skill's quality bar, in its no-questions mode:
-   - Suggest ICPs, research an ICP → `icp-builder`, `assumption-research`
+   - Suggest ICPs, check an ICP against the frame, research an ICP → `icp-builder`, `assumption-research`
    - Suggest value propositions, run the kill tests → `value-prop-builder`
    - Write an offer, design an experiment, propose ICE scores → `experiment-builder`
    - Draft product assumptions → the rule above
@@ -144,7 +148,7 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
 - Write in the founder's language. If they write to you in Hebrew, the cards are in Hebrew. Field names and status values stay as the schema has them.
 - Plain words, short. A card is read at a glance.
 - An ICP name must let the founder picture where to find ten of them. "SMBs" fails. "Owner-dentists with 1 to 3 chairs" passes.
-- Pain is written the way the customer would say it, in first person.
+- The experience and the feeling are written the way the customer would say them. Older maps have a single `pain` field; the build script moves it into `experience`, and the feeling is then yours to add.
 - Never invent evidence. No quote without a source you actually opened. See `assumption-research`.
 
 ## Attribution

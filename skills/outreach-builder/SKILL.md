@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Glob, WebSearch, AskUserQuestion
 
 When an experiment on the map is "talk to people", this skill writes the two things the founder needs to actually do it: how to get the conversations, and what to ask once in them.
 
-It reads the branch from `pmf/map.json`: the ICP (`name`, `who`, `pain`, `language`, `channels`), the value proposition, and the experiment's `method` and `passMark`. If the map has no ICP, go to `icp-builder`.
+It reads the branch from `pmf/map.json`: the ICP (`experience`, `feeling`, `name`, `who`, `trigger`, `language`, `channels`), the value proposition, and the experiment's `method` and `passMark`. If the map has no ICP, go to `icp-builder`.
 
 ## The Mom Test
 
