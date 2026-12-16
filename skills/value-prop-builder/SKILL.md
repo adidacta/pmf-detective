@@ -13,15 +13,15 @@ allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion
 
 A value proposition on the map is one line that should make a specific person stop and say "that's me, and I want that". It is the second market assumption. Each ICP gets a few candidates from different angles; most should die.
 
-It needs an ICP with a name and a pain. If the map has none, say so and go to `icp-builder`.
+It needs an ICP with an experience and a feeling. If the map has none, or only a name, say so and go to `icp-builder`: a message written for a job title has nothing to call out.
 
 ## Callout + Magnet
 
 Every message is built from two parts.
 
-**The Callout** makes them recognise themselves: identity + situation + the pain or fear. "Dentists who run their own schedule and hate watching a chair sit empty."
+**The Callout** makes them recognise themselves: identity + situation + the feeling. Each part comes straight from the ICP card: identity from who exactly (`name`), situation from what they experience (`experience`), and the fear from how it makes them feel (`feeling`). "Dentists who run their own schedule and hate watching a chair sit empty."
 
-**The Magnet** is the future they want, the inverse of the pain. For a B2B role, tie it to the number their boss watches.
+**The Magnet** is the future they want: the experience gone and the feeling reversed. For a B2B role, tie it to the number their boss watches.
 
 The Callout must make them feel **seen, never judged**. Sit on "there must be a better way", not "you're doing it wrong". A line that blames the reader is ruled out however accurate it is.
 
@@ -35,7 +35,7 @@ When the ICP is reached through a `platform`, the message also has to work where
 
 ## Start from their words
 
-Before writing anything, collect the customer's language: the ICP's `language`, the quotes in `findings`, the `pain` line. If the ICP has no `language` yet, run a short pass with `assumption-research` to find how they talk, or say plainly that the wording is inferred and set `evidence` to 1.
+Before writing anything, collect the customer's language: the ICP's `language`, the quotes in `findings`, and the `experience` and `feeling` lines. If the ICP has no `language` yet, run a short pass with `assumption-research` to find how they talk, or say plainly that the wording is inferred and set `evidence` to 1.
 
 Messages use their words, not yours. If they say "no-shows", the card does not say "appointment attrition".
 

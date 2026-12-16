@@ -16,7 +16,7 @@ So research here has two voices, and the second one matters more.
 
 ## Two roles per assumption
 
-**The researcher** looks for evidence the pain is real: people describing it unprompted, paying for imperfect fixes, building workarounds.
+**The researcher** looks for evidence of both halves of the ICP: people describing the experience unprompted, and saying how it makes them feel. Then for signs it matters enough to act on: paying for imperfect fixes, building workarounds.
 
 **The sceptic** tries to knock the assumption down. Its brief: "Assume this is wrong. Find out why." It looks for people who have the situation and do not feel the pain, cheap fixes that already work, reasons this group cannot or will not buy, and signs the pain is loud but not expensive.
 
@@ -52,7 +52,7 @@ These are not negotiable, because a made-up quote on the map is worse than an em
 ## What to bring back, per ICP
 
 - `findings`: three to six entries, `kind: "for"` or `"against"`, each with `quote` and/or `claim`, `source`, `url`. Include the sceptic's best finds as `against`.
-- `language`: the phrases this group uses about the pain and about themselves. These feed the value proposition, so prefer the words that would make them say "that's me".
+- `language`: the phrases this group uses about the experience, the feeling and themselves. If their words for either differ from what is on the card, say so: the card should use theirs. These feed the value proposition, so prefer the words that would make them say "that's me".
 - `channels`: where they read and where they talk, named precisely (the subreddit, the Slack, the newsletter), not "social media".
 - `sceptic`: the strongest case against, in one or two lines, written plainly.
 - A proposed `evidence` score with `scoreWhy`. Be stingy: forum complaints alone are a 2. Several independent sources plus signs of spending is a 3. Nothing from desk research earns a 5.

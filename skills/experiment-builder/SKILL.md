@@ -19,7 +19,7 @@ It needs a value proposition with a message. Without one, go to `value-prop-buil
 
 ## The offer
 
-A message says why they should care. An offer asks them to do something about it. Write it in full, a few plain sentences, covering:
+A message says why they should care. An offer asks them to do something about it. Write it as three short lines (see the writing rules in `pmf-map`), covering:
 
 1. **What they get**, concretely.
 2. **What it costs them:** money, time, an email address, a 20-minute call. An offer that costs nothing proves nothing.

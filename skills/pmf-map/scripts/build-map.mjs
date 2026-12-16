@@ -33,6 +33,8 @@ const newId = (p) => p + randomBytes(4).toString('hex');
 const risk = (a) => a.importance * (6 - a.evidence);
 const riskLabel = (a) => { const r = risk(a); return (r >= 20 ? 'High' : r >= 10 ? 'Medium' : 'Low') + ' risk (' + r + '/25)'; };
 const ice = (e) => ((e.impact + e.confidence + e.ease) / 3).toFixed(1);
+// A field written as a list (several lines) goes under its label; a one-liner stays beside it.
+const put = (L, label, text) => { if (/\n/.test(text)) L.push('**' + label + ':**', '', text, ''); else L.push('**' + label + ':** ' + text, ''); };
 
 // Fill in defaults and drop nothing: unknown fields are kept as they are.
 function normalise(m) {
@@ -41,8 +43,9 @@ function normalise(m) {
   const out = { ...m, id: txt(m.id) || newId('map'), version: num(m.version, 0, 1e9, 0), idea: txt(m.idea), icps: Array.isArray(m.icps) ? m.icps : [] };
   delete out.example; delete out.method;
   out.openQuestions = Array.isArray(m.openQuestions) ? m.openQuestions.map(txt).filter(Boolean) : [];
-  out.icps = out.icps.map((i) => ({
-    ...i, id: id(i.id, 'icp'), name: txt(i.name), who: txt(i.who), pain: txt(i.pain), buyer: txt(i.buyer), user: txt(i.user), channel: channel(i.channel),
+  out.icps = out.icps.map(({ pain, ...i }) => ({
+    // "pain" is the field older maps used. It becomes the experience when the new fields are empty.
+    ...i, id: id(i.id, 'icp'), name: txt(i.name), experience: txt(i.experience) || (txt(i.feeling) ? '' : txt(pain)), feeling: txt(i.feeling), who: txt(i.who), trigger: txt(i.trigger), buyer: txt(i.buyer), user: txt(i.user), channel: channel(i.channel),
     status: STATUS[i.status] ? i.status : 'guess', importance: num(i.importance, 1, 5, 3), evidence: num(i.evidence, 1, 5, 1), scoreWhy: txt(i.scoreWhy),
     findings: Array.isArray(i.findings) ? i.findings : [], language: Array.isArray(i.language) ? i.language : [], channels: Array.isArray(i.channels) ? i.channels : [], sceptic: txt(i.sceptic),
     valueProps: (Array.isArray(i.valueProps) ? i.valueProps : []).map((v) => {
@@ -66,9 +69,11 @@ const byStatus = (a, b) => order[a.status] - order[b.status];
 function icpDoc(m) {
   const L = ['# ICP: who it is for', '', NOTE, '', '**Idea:** ' + (m.idea || '(not written yet)'), ''];
   [...m.icps].sort(byStatus).forEach((i) => {
-    L.push('## ' + (i.name || 'Untitled') + ' [' + STATUS[i.status] + ']', '');
-    if (i.who) L.push('**Who they are:** ' + i.who, '');
-    if (i.pain) L.push('**Their pain, in their words:** "' + i.pain + '"', '');
+    L.push('## ' + (i.name || i.experience || 'Untitled') + ' [' + STATUS[i.status] + ']', '');
+    if (i.experience) put(L, 'What they experience', i.experience);
+    if (i.feeling) L.push('**How it makes them feel:** "' + i.feeling + '"', '');
+    if (i.who) put(L, 'Who exactly', i.who);
+    if (i.trigger) put(L, 'What just changed for them', i.trigger);
     if (i.buyer) L.push('**Who decides and pays:** ' + i.buyer, '');
     if (i.user) L.push('**Who uses it:** ' + i.user, '');
     if (i.channel.type !== 'direct') L.push('**How it reaches them:** ' + CHANNEL[i.channel.type] + (i.channel.name ? ' (' + i.channel.name + ')' : '') + (i.channel.risk ? '. Risk: ' + i.channel.risk : ''), '');
@@ -106,10 +111,10 @@ function planDoc(m) {
   m.icps.filter((i) => i.status !== 'ruledOut').forEach((i) => i.valueProps.filter((v) => v.status !== 'ruledOut' && (v.offer || v.experiment)).forEach((v) => {
     any = true; const e = v.experiment;
     L.push('## ' + (v.message || 'Untitled') + '', '', 'For: ' + (i.name || 'Untitled ICP'), '');
-    if (v.offer) L.push('**Offer:** ' + v.offer, '');
+    if (v.offer) put(L, 'Offer', v.offer);
     if (e) {
-      L.push('**Experiment:** ' + (e.method || 'unnamed'), '');
-      if (e.passMark) L.push('**Pass mark (set before starting):** ' + e.passMark, '');
+      put(L, 'Experiment', e.method || 'unnamed');
+      if (e.passMark) put(L, 'Pass mark (set before starting)', e.passMark);
       L.push('**ICE:** ' + ice(e) + '/10 (impact ' + e.impact + ', confidence ' + e.confidence + ', ease ' + e.ease + ')', '', '**Verdict:** ' + VERDICT[e.verdict] + (e.result ? '. ' + e.result : ''), '');
     }
     if (v.product.product || v.product.businessModel) { L.push('**Product assumptions** (only after a Go):', ''); if (v.product.product) L.push('- Product: ' + v.product.product); if (v.product.businessModel) L.push('- Business model: ' + v.product.businessModel); L.push(''); }
