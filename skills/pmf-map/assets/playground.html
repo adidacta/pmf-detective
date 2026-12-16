@@ -16,7 +16,7 @@ html { -webkit-text-size-adjust: 100%; } body { margin: 0; } [hidden] { display:
   --bg: #09090b; --panel: #131210; --sunk: #1b1915; --line: #2c2925; --edge: #5a5248; --text: #ece6da; --muted: #a39d91;
   --accent: #ff8f2b; --on-accent: #170b01; --brass: #c9a36b; --chosen: #ff8f2b; --backup: #ece6da; --out: #e0705a; --guess: #c9a36b; --go: #a9c77d;
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --type: "Special Elite", "Courier New", ui-monospace, monospace; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --w0: 8.5rem; --w1: 12rem; --w2: 12rem; --w3: 12rem; --w4: 12rem; --w5: 10.5rem; --gap: 1.5rem; --pad: .75rem;
+  --w1: 13.5rem; --w2: 13.5rem; --w3: 13.5rem; --w4: 13.5rem; --w5: 11rem; --gap: 1.5rem; --pad: .75rem;
   --band-market: #1f1a12; --band-valid: #141b1b; --ink-market: #c9a36b; --ink-valid: #8fb8b0; --raise: #1f1c18; --shade: rgba(0, 0, 0, .65);
 }
 :root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark; }
@@ -52,6 +52,11 @@ section { display: grid; gap: .6rem; }
 .guide li.done span { text-decoration: line-through; text-decoration-color: var(--edge); } .guide li.done b { color: var(--go); }
 .guide-x { justify-self: end; font-size: .8rem; }
 .ev { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; } .ev a { color: var(--text); text-decoration-color: var(--edge); text-underline-offset: 3px; } .ev small { color: var(--muted); }
+/* the project brief: the idea in one bar above the tabs. Click to edit it in the side panel. */
+.node.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem 1rem; padding: .6rem .8rem; }
+.brief .kind { grid-column: 1; } .brief .sub { grid-column: 1; font-size: .92rem; color: var(--muted); -webkit-line-clamp: 2; } .brief .sub.on { color: var(--text); }
+.brief .more { grid-column: 2; grid-row: 1 / span 2; font-size: .78rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; white-space: nowrap; }
+.brief.todo { border-color: var(--accent); }
 /* two tabs: the assumptions (the map) and the experiments (what to do next) */
 .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); }
 .tabs button { font: 900 clamp(.9rem, 3.9vw, 1.2rem)/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: .65rem clamp(.45rem, 2vw, .9rem) .6rem; white-space: nowrap; min-width: 0; margin-bottom: -1px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; }
@@ -133,7 +138,7 @@ body.editing .stages { opacity: .5; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 .kind { font: .7rem/1.3 var(--type); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ttl { font: 600 .92rem/1.3 var(--body); text-align: start; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.sub { font-size: .8rem; line-height: 1.4; color: var(--muted); text-align: start; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sub { font-size: .8rem; line-height: 1.4; color: var(--muted); text-align: start; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .sub.on { color: var(--text); }
 /* narrow: an indented outline, each card tinted by its group */
 .kids { margin-left: .6rem; padding-left: .8rem; border-left: 1.5px solid var(--line); }
@@ -151,19 +156,19 @@ body.editing .stages { opacity: .5; }
   body.editing .canvas { padding-right: 25.5rem; }
   .band { display: block; position: absolute; top: .4rem; height: 2rem; }
   .band span { position: absolute; top: .5rem; left: .7rem; font: 900 .95rem var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-  .band.market { left: .4rem; width: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + 2.5 * var(--gap) - .55rem); border-top: 2px solid var(--ink-market); }
+  .band.market { left: .4rem; width: calc(var(--pad) + var(--w1) + var(--w2) + 1.5 * var(--gap) - .55rem); border-top: 2px solid var(--ink-market); }
   .band.market span { color: var(--ink-market); }
-  .band.valid { left: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + 2.5 * var(--gap) + .15rem); width: calc(var(--w3) + var(--w4) + 2 * var(--gap) - .3rem); border-top: 2px solid var(--ink-valid); }
+  .band.valid { left: calc(var(--pad) + var(--w1) + var(--w2) + 1.5 * var(--gap) + .15rem); width: calc(var(--w3) + var(--w4) + 2 * var(--gap) - .3rem); border-top: 2px solid var(--ink-valid); }
   .band.valid span { color: var(--ink-valid); }
-  .band.prod { left: calc(var(--pad) + var(--w0) + var(--w1) + var(--w2) + var(--w3) + var(--w4) + 4.5 * var(--gap) + .15rem); width: calc(var(--w5) + var(--gap) / 2 + var(--pad) - .55rem); border-top: 2px dashed var(--line); }
+  .band.prod { left: calc(var(--pad) + var(--w1) + var(--w2) + var(--w3) + var(--w4) + 3.5 * var(--gap) + .15rem); width: calc(var(--w5) + var(--gap) / 2 + var(--pad) - .55rem); border-top: 2px dashed var(--line); }
   .band.prod span { color: var(--muted); }
   .stages { display: flex; gap: var(--gap); position: absolute; top: 2.5rem; left: var(--pad); font: .7rem var(--type); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .stages span { flex: none; box-sizing: border-box; padding-left: .1rem; }
-  .stages .c0 { width: var(--w0); } .stages .c1 { width: var(--w1); } .stages .c2 { width: var(--w2); } .stages .c3 { width: var(--w3); } .stages .c4 { width: var(--w4); } .stages .c5 { width: var(--w5); }
+  .stages .c1 { width: var(--w1); } .stages .c2 { width: var(--w2); } .stages .c3 { width: var(--w3); } .stages .c4 { width: var(--w4); } .stages .c5 { width: var(--w5); }
   .n { display: flex; align-items: flex-start; }
   .node { flex: none; }
   .dead { margin-top: .7rem; }
-  .d0 > .node { width: var(--w0); } .d1 > .node { width: var(--w1); } .d2 > .node { width: var(--w2); } .d3 > .node { width: var(--w3); } .d4 > .node { width: var(--w4); } .d5 > .node { width: var(--w5); }
+  .d1 > .node { width: var(--w1); } .d2 > .node { width: var(--w2); } .d3 > .node { width: var(--w3); } .d4 > .node { width: var(--w4); } .d5 > .node { width: var(--w5); }
   .kids { display: flex; flex-direction: column; margin: 0 0 0 var(--gap); padding: 0; border: 0; }
   .kids::before { content: ""; position: absolute; left: calc(-1 * var(--gap)); top: 1.7rem; width: calc(var(--gap) / 2); border-top: 1.5px solid var(--line); }
   .kids > .n::before { left: calc(var(--gap) / -2); top: 1.7rem; width: calc(var(--gap) / 2); }
@@ -215,6 +220,8 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
     </div>
   </header>
 
+  <div id="brief"></div>
+
   <section id="guideSec" aria-label="How to start" hidden>
     <ol class="guide" id="guide"></ol>
     <button type="button" class="link guide-x" id="guideX">Hide these steps</button>
@@ -235,7 +242,7 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
           <div class="band valid" aria-hidden="true"><span>Validation experiment</span></div>
           <div class="band prod" aria-hidden="true"><span>Product assumptions</span></div>
           <div class="stages" aria-hidden="true">
-            <span class="c0">1 Idea</span><span class="c1">2 Who it is for</span><span class="c2">3 Why they care</span><span class="c3">4 Offer</span><span class="c4">5 Experiment</span><span class="c5">6 Locked until a Go</span>
+            <span class="c1">1 Who it is for</span><span class="c2">2 Why they care</span><span class="c3">3 Offer</span><span class="c4">4 Experiment</span><span class="c5">5 Locked until a Go</span>
           </div>
           <ul class="tree" id="tree"></ul>
         </div>
@@ -416,7 +423,7 @@ var EXAMPLE = {
   function guide() {
     var show = !guideDone() && !state.example && !state.icps.some(function (i) { return (i.valueProps || []).length; }); $('guideSec').hidden = !show; if (!show) return;
     var g = $('guide'), s1 = !!txt(state.idea), s2 = state.icps.length > 0 || Object.keys(asks).length > 0, cur = !s1 ? 0 : !s2 ? 1 : 2; g.textContent = '';
-    [['Describe your idea', 'Click the Idea card and write one line.'], ['Say who it is for', 'Write it yourself, or press Let Claude suggest.'], ['Copy the prompt', 'Paste it into Claude. The map comes back filled in.']].forEach(function (t, i) {
+    [['Describe your idea', 'Click the project brief and write a line or two.'], ['Say who it is for', 'Write it yourself, or press Let Claude suggest.'], ['Copy the prompt', 'Paste it into Claude. The map comes back filled in.']].forEach(function (t, i) {
       g.appendChild(el('li', { className: i < cur ? 'done' : i === cur ? 'cur' : '' }, [el('b', { text: i < cur ? '\u2713' : String(i + 1) }), el('span', { text: t[0] }), el('small', { text: t[1] })])); });
   }
   // ----- the map
@@ -433,7 +440,7 @@ var EXAMPLE = {
   function part(cls, text) { var n = el('span', { className: cls, text: text }); if (/^(ttl|sub)/.test(cls)) n.dir = 'auto'; return n; }
   function content(x) {   // what a filled card shows, by type
     var a = x.a, e = a && a.experiment;
-    if (x.type === 'idea') return { parts: [part('kind', 'Idea'), part('sub' + (txt(state.idea) ? ' on' : ''), state.idea || 'Start here: describe the idea')] };
+    if (x.type === 'idea') return { cls: 'brief' + (txt(state.idea) ? '' : ' todo'), parts: [part('kind', 'Project brief'), part('sub' + (txt(state.idea) ? ' on' : ''), state.idea || 'Start here: describe what you are building, in a line or two.'), el('span', { className: 'more', text: txt(state.idea) ? 'Edit' : 'Write it' })] };
     if (x.type === 'icp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', x.label), part('ttl', x.title), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)].concat(roleTags(a))))] };
     if (x.type === 'vp') return { cls: a.status === 'ruledOut' ? 'dim' : '', parts: [part('kind', 'Value proposition' + (a.angle ? ' · ' + a.angle : '') + (a.audience === 'buyer' ? ' · for the buyer' : a.audience === 'user' ? ' · for the user' : '')), part('ttl', a.message || 'Untitled'), el('span', { className: 'chips' }, [part('pill s-' + a.status, STATUS[a.status])].concat(a.status === 'ruledOut' ? [] : [level(a)]))] };
     if (x.type === 'offer') return { parts: [part('kind', 'Offer'), part('sub on', a.offer)] };
@@ -487,7 +494,7 @@ var EXAMPLE = {
       return li(1, i.id, nodeBtn(by[i.id]), vpLis);
     });
     icpLis.push(li(1, null, slot('new:icp', state.icps.length ? 'Another ICP' : 'Who it is for (ICP)', txt(state.idea) ? '' : 'Describe the idea first', function () { var i = { id: newId(), name: '', experience: '', feeling: '', who: '', trigger: '', status: 'guess', importance: 3, evidence: 1, valueProps: [] }; state.icps.push(i); edits[i.id] = 1; fresh = i.id; save(); tree(); first(); select(i.id); }), chain(2, 'new:icp', [['vp', 'Value proposition'], ['o', 'Offer'], ['x', 'Experiment']])));
-    t.textContent = ''; t.appendChild(li(0, null, nodeBtn(by.idea), icpLis));
+    t.textContent = ''; icpLis.forEach(function (l) { t.appendChild(l); }); var bf = $('brief'); bf.textContent = ''; bf.appendChild(nodeBtn(by.idea));
     board.scrollLeft = keep[0]; board.scrollTop = keep[1]; window.scrollTo(keep[2], keep[3]); fresh = null; edges();
   }
   // Redraw one card in place (while typing), leaving everything else exactly where it is. If typing just unlocked the next step, redraw the map.
@@ -591,7 +598,7 @@ var EXAMPLE = {
     [].forEach.call(document.querySelectorAll('.node[aria-current]'), function (n) { n.removeAttribute('aria-current'); });
     var n = id && document.querySelector('.node[data-id="' + id + '"]'); if (n) n.setAttribute('aria-current', 'true');
     editor();
-    if (id) { reveal(id); var f = $('editor').querySelector('input[type="text"], textarea'); if (f && !f.value) f.focus({ preventScroll: true }); }
+    if (id) { if (id !== 'idea') reveal(id); var f = $('editor').querySelector('input[type="text"], textarea'); if (f && !f.value) f.focus({ preventScroll: true }); }
   }
 
   // ----- the prompt
@@ -664,7 +671,7 @@ var EXAMPLE = {
     function linkBtn(text, fn) { var b = el('button', { type: 'button', className: 'link', text: text }); b.addEventListener('click', fn); t.appendChild(b); return b; }
     var empty = !txt(state.idea) && !state.icps.length;
     if (undo) { t.appendChild(document.createTextNode(undo.text)); linkBtn('Undo', function () { restore(undo.v, true); }); }
-    else if (empty) t.appendChild(document.createTextNode('Start with the idea. Each step opens when the one before it has something in it.'));
+    else if (empty) t.appendChild(document.createTextNode('Start with the project brief above. Each step opens when the one before it has something in it.'));
     else t.appendChild(document.createTextNode((state.example ? 'This is an example. ' : '') + (boardEl.classList.contains('pan') ? 'Click a card to edit. Drag the background to move.' : 'Click a card to edit.')));
     if (empty) linkBtn('Load the example', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); state.id = MAP.id; state.version = MAP.version; asks = {}; edits = {}; open = {}; sel = null; undo = null; save(); render(); });
     // No "are you sure": the board is copied to a numbered version first, and Undo sits right here.

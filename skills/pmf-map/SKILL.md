@@ -51,7 +51,7 @@ You never write version numbers, history files, the playground or the documents 
 
 After every build, the founder should be looking at the new map without doing anything.
 
-The page has two tabs: **PMF assumptions** (the map, where each ICP's value propositions fold behind one stub until opened) and **PMF experiments** (what to test first, and every experiment as a list). You do not control either; both are drawn from the map.
+The idea shows above the tabs as the project brief. The page has two tabs: **PMF assumptions** (the map, where each ICP's value propositions fold behind one stub until opened) and **PMF experiments** (what to test first, and every experiment as a list). You do not control either; both are drawn from the map.
 
 - **You have a tool that publishes HTML pages (an Artifact tool):** publish `pmf/playground.html`, and republish the same file after each later build so the link stays the same. The page has a Download .md button; if the publishing tool lets a page declare a `downloads` capability, declare it when you publish. Either way, say nothing to the founder about capabilities or which buttons may not work: Copy prompt is the one that matters and it always works.
 - **Otherwise (a terminal):** run the build with `--open`. The script can ask the system to open a browser but cannot tell whether one appeared, so the first time, give the founder the file path in one line as well. In a remote or headless session nothing will open: say so and give the path.

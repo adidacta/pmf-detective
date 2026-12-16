@@ -95,6 +95,7 @@ Skills are written for current models: they state goals and a quality bar, and t
 - The build script replaces the JSON between `/*MAP*/` and `/*MAP_END*/`. Do not move or rename those markers.
 - Founder text sets its own direction (`dir="auto"`), so Hebrew and Arabic align and punctuate correctly. The map itself still flows left to right.
 - It follows adidacta.com's look: near-black, cream text, brass frames, Big Shoulders Display, Instrument Sans and Special Elite. Amber is kept for the one primary action (Copy prompt) and for states (selected, chosen, ticked). Dark only.
+- The idea is not a column. It sits above the tabs as the **project brief**, a bar that opens the side panel, so the map's width goes to the assumptions.
 - Two tabs: **PMF assumptions** (the map) and **PMF experiments** (test first, plus every experiment as a list that links back to its card). A third, decisions, is planned.
 - On the map, an ICP's value propositions fold behind one stub until the founder opens them, so every ICP stays in view. Clicking an ICP card opens its branch.
 - Every card is one of three things: filled, empty (Write it / Let Claude suggest), or locked with the reason. A step unlocks when the one before it has content.
