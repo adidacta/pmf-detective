@@ -10,7 +10,7 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
 - **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
-- **Version:** 4.0.2
+- **Version:** 4.0.3
 
 ## The map
 
