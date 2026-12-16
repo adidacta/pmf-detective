@@ -60,13 +60,16 @@ for (const [needle, why] of [
 ]) ok(page.includes(needle), 'Prompt maker: missing ' + why + ' ("' + needle + '...").');
 ok(read('skills/icp-builder/SKILL.md').includes('I feel') && read('skills/value-prop-builder/SKILL.md').includes('Their-world test'), 'Skills: icp-builder must carry the "I feel" shape and value-prop-builder the their-world test, since the prompt maker promises both.');
 
-// ---- 4. share: the how-to-open note, the skill and the script use the same words
+// ---- 4. share: the instructions in the share file, the skill and the script use the same words
 for (const token of ['NEEDS_UPDATE', 'EXISTS', 'CHECK']) {
   ok(build.includes(token + ':'), 'Share: build-map.mjs no longer prints "' + token + ':".');
-  ok(page.includes(token), 'Share: the how-to-open note in the page does not mention ' + token + '.');
+  ok(page.includes(token), 'Share: the instructions in the share file do not mention ' + token + '.');
   ok(mapSkill.includes(token), 'Share: skills/pmf-map/SKILL.md does not say what to do on ' + token + '.');
 }
-for (const needle of ['import <path to', '--replace', '/plugin marketplace add adidacta/pmf-detective', '/plugin marketplace update pmf-detective', 'a skill named `pmf-map`']) ok(page.includes(needle), 'Share: the how-to-open note lost "' + needle + '".');
+for (const needle of ['import <path to', '--replace', '/plugin marketplace add adidacta/pmf-detective', '/plugin marketplace update pmf-detective', 'a skill named `pmf-map`']) ok(page.includes(needle), 'Share: the instructions in the share file lost "' + needle + '".');
+ok(!/shareBoth|Download both|how-to-open\.md/.test(page) && !/setTimeout\(function \(\) \{ try \{ saveFile/.test(page), 'Share: one click must make one download. The page still has the two-file code.');
+ok(/function slug\(\) \{[^\n]*\[\^a-z0-9\]/.test(page), 'Share: the file name must be built from plain ASCII only, or a browser may save it as "download".');
+ok(/'Download map'/.test(page) && /'Download started'/.test(page), 'Share: the button should read "Download map", then "Download started".');
 ok(build.includes("cmd === 'import'") && build.includes("flag('replace')"), 'Share: build-map.mjs must keep the import command and --replace.');
 
 // ---- 5. the script does what the note and the skill say it does
@@ -97,6 +100,15 @@ try {
   ok(r3.code === 2 && /^NEEDS_UPDATE:/m.test(r3.out) && r3.out.includes('/plugin marketplace update pmf-detective'), 'Script: a map in a newer format should stop with NEEDS_UPDATE (exit 2) and print the update commands.');
   ok(readFileSync(join(a, 'pmf/map.json'), 'utf8') === before, 'Script: a refused import must leave the existing map untouched.');
 
+  // a share file: instructions, then the map in a json block. Hebrew, and card text with three backticks in it.
+  const wrap = (map, escape) => ['# A PMF map', '', 'Run `import <path>` to open it.', '', '## Data', '', '```json', escape ? JSON.stringify(map, null, 2).replace(/`/g, '\\u0060') : JSON.stringify(map, null, 2), '```', ''].join('\n');
+  const hebrew = { id: 'he1', schema: schemaIn(build), idea: 'ארוחות צהריים ביתיות לעובדי משרדים', icps: [{ name: 'עובדי הייטק בתל אביב', experience: 'מזמין כל יום את אותו הדבר', feeling: 'אני מרגיש מתוסכל: כבד לי אחרי הצהריים', valueProps: [{ message: 'צהריים שלא מרדימים אותך', status: 'chosen', offer: 'הצטרפו לרשימת ההמתנה', experiment: { method: 'דף נחיתה', passMark: '10%' } }] }] };
+  const ticks = { id: 'bt1', schema: schemaIn(build), idea: 'Docs tool', icps: [{ name: 'Developers', experience: 'They paste ```json blocks``` into chat all day.', feeling: 'I feel fed up: every ``` breaks something.', valueProps: [{ message: 'No more broken ``` fences', status: 'chosen' }] }] };
+  for (const [label, map, escape] of [['Hebrew', hebrew, true], ['backticks, escaped as the page writes them', ticks, true], ['backticks, written raw', ticks, false]]) {
+    const f = join(tmp, label.replace(/\W+/g, '-') + '-pmf-map.md'); writeFileSync(f, wrap(map, escape));
+    const d = dir('md-' + label.replace(/\W+/g, '-')), r = run(d, 'import', f), got = r.code === 0 ? JSON.parse(readFileSync(join(d, 'pmf/map.json'), 'utf8')) : null;
+    ok(got && got.idea === map.idea && got.icps[0].experience === map.icps[0].experience && got.icps[0].feeling === map.icps[0].feeling && got.icps[0].valueProps[0].message === map.icps[0].valueProps[0].message, 'Script: a share file (' + label + ') should open with its text intact. ' + r.out.trim().split('\n')[0]);
+  }
   const old = join(tmp, 'old-pmf-map.json'); writeFileSync(old, JSON.stringify({ id: 'old1', idea: 'Old', icps: [{ name: 'Dentists', pain: 'Empty chairs cost me money', valueProps: [] }] }));
   const c = dir('old'), r4 = run(c, 'import', old), conv = JSON.parse(readFileSync(join(c, 'pmf/map.json'), 'utf8'));
   ok(r4.code === 0 && /Converted from map format 1/.test(r4.out) && conv.icps[0].experience === 'Empty chairs cost me money' && !('pain' in conv.icps[0]), 'Script: an old-format map should be converted (pain becomes experience).');
@@ -118,15 +130,20 @@ try {
     ok(top.includes('against the ICP frame') && top.includes('A feeling opens with') && top.includes('stays inside the customer'), 'Page: the prompt should carry the ICP check request and both quality rules.');
     let sent = null; try { sent = JSON.parse(prompt.split('```json')[1].split('```')[0]); } catch {}
     ok(sent && sent.icps[0].trigger === 'Lost a hygienist last month.' && !('open' in sent) && !('example' in sent), 'Page: the prompt should carry the edited map, without page state.');
-    const got = {}; p.on('download', async (d) => { const f = join(tmp, d.suggestedFilename()); await d.saveAs(f); got[d.suggestedFilename()] = readFileSync(f, 'utf8'); });
-    await p.click('#tools >> text=Share'); await p.click('text=Download both'); await p.waitForTimeout(2000);
-    const names = Object.keys(got), mapName = names.find((n) => n.endsWith('-pmf-map.json')), howName = names.find((n) => n.endsWith('how-to-open.md'));
-    ok(names.length === 2 && mapName && howName, 'Page: Share should download two files, the map and the how-to-open note. Got: ' + names.join(', '));
-    if (mapName && howName) {
-      const m = JSON.parse(got[mapName]);
-      ok(m.schema === schemaIn(build) && Array.isArray(m.icps), 'Page: the shared map file should carry its format number.');
-      ok(got[howName].includes(mapName) && ['NEEDS_UPDATE', 'EXISTS', 'CHECK', '--replace'].every((t) => got[howName].includes(t)), 'Page: the how-to-open note should name the map file and every answer the script can give.');
-      ok(run(dir('roundtrip'), 'import', join(tmp, mapName)).code === 0, 'Page: the shared map file should open with the import command.');
+    // Share: one click, one file, no second download for the browser to ask about. Twice, to be sure.
+    const saved = []; p.on('download', async (d) => { const f = join(tmp, 'dl-' + saved.length + '-' + d.suggestedFilename()); await d.saveAs(f); saved.push({ name: d.suggestedFilename(), file: f, text: readFileSync(f, 'utf8') }); });
+    await p.click('#tools >> text=Share'); await p.click('text=Download map'); await p.waitForTimeout(1500);
+    ok(saved.length === 1 && /-pmf-map\.md$/.test(saved[0] ? saved[0].name : ''), 'Page: Share should save exactly one file ending in -pmf-map.md. Got: ' + saved.map((x) => x.name).join(', '));
+    ok((await p.locator('#share button').first().textContent()) === 'Download started', 'Page: after a plain-browser download the button should say "Download started", not "Saved".');
+    await p.locator('#share button').first().click(); await p.waitForTimeout(1500);
+    ok(saved.length === 2, 'Page: a second click on Download map should save one more file. Got ' + saved.length + ' in total.');
+    if (saved[0]) {
+      const text = saved[0].text, firstBlock = text.indexOf('```');
+      ok(firstBlock === text.indexOf('```json') && firstBlock > text.indexOf('## Data'), 'Page: the map must be the first code block in the share file, under "## Data".');
+      ok(['NEEDS_UPDATE', 'EXISTS', 'CHECK', '--replace', saved[0].name].every((x) => text.includes(x)) && !/second file|both files|send both/i.test(text), 'Page: the share file should give every answer the script can give, and say nothing about a second file.');
+      const back = dir('roundtrip'), rr = run(back, 'import', saved[0].file), round = rr.code === 0 ? JSON.parse(readFileSync(join(back, 'pmf/map.json'), 'utf8')) : null;
+      const shape = (m) => JSON.stringify(m.icps.map((i) => [i.name, i.experience, i.feeling, i.valueProps.map((v) => [v.message, v.offer, v.experiment && v.experiment.method])]));
+      ok(round && round.schema === schemaIn(build) && shape(round) === shape(sent), 'Page: importing the share file should give back the same ICPs, value propositions and experiments. ' + rr.out.trim().split('\n')[0]);
     }
     ok(!errors.length, 'Page: script errors in the browser: ' + errors.join('; '));
     await browser.close();

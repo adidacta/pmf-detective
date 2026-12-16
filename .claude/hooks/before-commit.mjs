@@ -19,5 +19,5 @@ if (r.status !== 0) {
 process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext:
   'scripts/check.mjs passed. It cannot judge wording, so before this commit lands, confirm two things for the change being committed. ' +
   '1. Prompt maker (the prompt() and fills() functions in skills/pmf-map/assets/playground.html): if a skill gained, lost or changed a rule, field or request in this change, the prompt the page writes asks for the same thing in the same words. ' +
-  '2. Share (shareFiles() in the same page, and "Sharing a map, and opening a shared one" in skills/pmf-map/SKILL.md): if the build script\'s commands, answers or the install steps changed, the how-to-open note and the skill describe them as they are now. ' +
+  '2. Share (shareFiles() in the same page, and "Sharing a map, and opening a shared one" in skills/pmf-map/SKILL.md): if the build script\'s commands, answers or the install steps changed, the instructions inside the share file and the skill describe them as they are now. ' +
   'If either is out of date, amend the commit. If neither is affected, say so in one line when reporting the commit.' } }));

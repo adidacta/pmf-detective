@@ -6,7 +6,8 @@
 //   node build-map.mjs import <file> [--dir pmf] [--replace] [--open]
 //
 // init  creates pmf/map.json if there is none, then builds.
-// import opens a map someone shared (a *-pmf-map.json file, or a Markdown backup holding one). It checks the map's
+// import opens a map someone shared: a *-pmf-map.md file with the map in its first json block (or a bare
+//       *-pmf-map.json from 4.2.0 to 4.2.2). It checks the map's
 //       format against this plugin first and changes nothing if the plugin is too old.
 // build normalises pmf/map.json, gives it the next version number, keeps a copy in pmf/history/,
 //       and regenerates pmf/playground.html, pmf/icp.md, pmf/value-prop.md and pmf/validation-plan.md.
@@ -189,9 +190,16 @@ if (cmd === 'init') {
 else if (cmd === 'import') {
   const file = args[1] && !args[1].startsWith('--') ? resolve(args[1]) : null;
   if (!file || !existsSync(file)) { console.error('Give the map file: node build-map.mjs import <file>'); process.exit(1); }
-  let text = readFileSync(file, 'utf8'), incoming;
-  const fenced = text.match(/```json\s*([\s\S]*?)```/);   // a Markdown backup carries the map in a json block
-  try { incoming = JSON.parse(fenced ? fenced[1] : text); } catch (e) { console.error('That file does not hold a readable PMF map: ' + e.message); process.exit(1); }
+  const text = readFileSync(file, 'utf8'); let incoming, problem = '';
+  // A shared map is a Markdown file with the map in its first json block. Card text may itself contain three backticks,
+  // so try each closing fence in turn until what lies before it parses. A bare .json file (shared by 4.2.0 to 4.2.2) is read whole.
+  const start = text.search(/```json[ \t]*\r?\n/);
+  if (start < 0) { try { incoming = JSON.parse(text); } catch (e) { problem = e.message; } }
+  else {
+    const body = text.slice(text.indexOf('\n', start) + 1);
+    for (let at = body.indexOf('```'); at >= 0 && !incoming; at = body.indexOf('```', at + 3)) { try { incoming = JSON.parse(body.slice(0, at)); } catch (e) { problem = e.message; } }
+  }
+  if (!incoming) { console.error('That file does not hold a readable PMF map' + (problem ? ': ' + problem : '.')); process.exit(1); }
   if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.icps)) { console.error('That file does not hold a PMF map (no list of ICPs in it).'); process.exit(1); }
   if (schemaOf(incoming) > SCHEMA) { console.error(tooNew(incoming)); process.exit(2); }
   if (existsSync(mapPath) && !flag('replace')) {

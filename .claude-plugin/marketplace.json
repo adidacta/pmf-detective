@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Map your market assumptions (ICP, value proposition, offer, experiment) on a visual playground and test the riskiest first.",
-    "version": "4.2.2"
+    "version": "4.2.3"
   },
   "plugins": [
     {
@@ -17,7 +17,7 @@
         "url": "https://github.com/adidacta/pmf-detective.git"
       },
       "description": "Map your market assumptions on a visual playground: who it is for, why they would care, the offer, and the experiment with a pass mark set in advance. Research comes with a sceptic.",
-      "version": "4.2.2",
+      "version": "4.2.3",
       "author": {
         "name": "Adi Shmorak",
         "email": "adi@adidacta.com"

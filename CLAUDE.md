@@ -10,7 +10,7 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
 - **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
-- **Version:** 4.2.2
+- **Version:** 4.2.3
 
 ## The map
 
@@ -103,19 +103,20 @@ Skills are written for current models: they state goals and a quality bar, and t
 - On the map, an ICP's value propositions fold behind one stub until the founder opens them, so every ICP stays in view. Clicking an ICP card opens its branch.
 - Every card is one of three things: filled, empty (Write it / Let Claude suggest), or locked with the reason. A step unlocks when the one before it has content.
 - The prompt it writes begins "Update my PMF map." The `pmf-map` skill triggers on that line; change both together.
+- Sharing is one file and one download per click. Two downloads from one click make Chromium ask for permission and the second file is lost. The share file's instructions hold no code block, because `import` reads the first json block in the file; backticks in the map are written as `\u0060` so card text cannot close that block.
 - Map format: `SCHEMA` in `build-map.mjs` (and in the page) is the format number. Raise it only when an older plugin could not show a map correctly, and add the conversion to `normalise()`. `import` refuses a map with a higher number than the plugin reads, which is how a recipient learns they need to update.
 - If you add a field to the map, add it in three places: the schema in `skills/pmf-map/SKILL.md`, `normalise()` and the document writers in `build-map.mjs`, and the playground if it should be visible.
 - Test changes by running the build against a scratch project and opening the page at desktop and phone widths.
 
 ## Before every commit
 
-The prompt maker (the prompt the page writes) and the share files (the map and its how-to-open note) are the two places where the page speaks for the skills. They go stale silently when a skill, a field or a script message changes, so they are re-checked on every commit, three ways:
+The prompt maker (the prompt the page writes) and the share file (one Markdown file: how to open it, then the map) are the two places where the page speaks for the skills. They go stale silently when a skill, a field or a script message changes, so they are re-checked on every commit, three ways:
 
-- **`node scripts/check.mjs`** tests what a script can: every field is in the schema, the build script, the side panel and the prompt's labels; the prompt carries each rule the skills depend on; the how-to-open note, the skill and the script use the same answers (`NEEDS_UPDATE`, `EXISTS`, `CHECK`); and the script behaves as they describe. With Playwright installed it also drives the page in a browser.
+- **`node scripts/check.mjs`** tests what a script can: every field is in the schema, the build script, the side panel and the prompt's labels; the prompt carries each rule the skills depend on; the instructions in the share file, the skill and the script use the same answers (`NEEDS_UPDATE`, `EXISTS`, `CHECK`); and the script behaves as they describe. With Playwright installed it also drives the page in a browser.
 - **A Claude Code hook** (`.claude/settings.json`) runs that check before any `git commit` Claude makes here. A failure stops the commit. A pass comes with a reminder to judge the wording, which no script can.
 - **GitHub Actions** (`.github/workflows/check.yml`) runs the same check, with the browser, on every push and pull request.
 
-When you change a rule in a skill, add a field, or change what the build script prints, update the prompt maker and the share note in the same commit, and add a line to `scripts/check.mjs` so the next change cannot quietly undo it.
+When you change a rule in a skill, add a field, or change what the build script prints, update the prompt maker and the share file in the same commit, and add a line to `scripts/check.mjs` so the next change cannot quietly undo it.
 
 ## What's gitignored
 

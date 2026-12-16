@@ -67,7 +67,7 @@ Ideas you rule out stay on the map as dead ends, with the reason. Clearing or re
 
 ## Sharing a map
 
-On the map, **Share** > **Map and session** downloads two files: the map, and a short how-to-open note. Send both. The other person attaches both in Claude Code and says "Open this PMF map"; Claude opens it with the plugin and they carry on from where you stopped.
+On the map, **Share** > **Map and session** > **Download map** saves one file: how to open it, followed by the map. Send it. The other person attaches it in Claude Code and says "Open this PMF map"; Claude opens it with the plugin and they carry on from where you stopped.
 
 If their plugin is older than the map, Claude tells them to update before opening it, and changes nothing. If it is newer, the map is brought up to date automatically.
 
