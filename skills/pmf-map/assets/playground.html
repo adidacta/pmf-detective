@@ -68,7 +68,7 @@ section { display: grid; gap: .6rem; }
 .node.fold { border-style: dashed; background: transparent; }
 .fold .more { font-size: .78rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
 .fold:hover .more { text-decoration-color: var(--accent); }
-.unfold { align-self: flex-start; margin-top: .55rem; font: inherit; font-size: .78rem; background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; cursor: pointer; white-space: nowrap; } .unfold:hover { color: var(--text); }
+.unfold { display: inline-flex; align-items: center; gap: .45rem; align-self: flex-start; margin-top: .4rem; height: 1.4rem; box-sizing: border-box; padding: 0 .55rem; font: inherit; font-size: .76rem; background: transparent; border: 1px dashed var(--edge); border-radius: 2px; color: var(--muted); cursor: pointer; white-space: nowrap; } .unfold b { font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } .unfold:hover { border-color: var(--accent); }
 /* the experiments list */
 .xlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .xlist button { display: grid; gap: .3rem; width: 100%; box-sizing: border-box; text-align: start; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .7rem .8rem; cursor: pointer; }
@@ -167,7 +167,7 @@ body.editing .stages { opacity: .5; }
   .stages .c1 { width: var(--w1); } .stages .c2 { width: var(--w2); } .stages .c3 { width: var(--w3); } .stages .c4 { width: var(--w4); } .stages .c5 { width: var(--w5); }
   .n { display: flex; align-items: flex-start; }
   .node { flex: none; }
-  .dead { margin-top: .7rem; }
+  .dead, .unfold { margin-top: .7rem; }
   .d1 > .node { width: var(--w1); } .d2 > .node { width: var(--w2); } .d3 > .node { width: var(--w3); } .d4 > .node { width: var(--w4); } .d5 > .node { width: var(--w5); }
   .kids { display: flex; flex-direction: column; margin: 0 0 0 var(--gap); padding: 0; border: 0; }
   .kids::before { content: ""; position: absolute; left: calc(-1 * var(--gap)); top: 1.7rem; width: calc(var(--gap) / 2); border-top: 1.5px solid var(--line); }
@@ -490,7 +490,7 @@ var EXAMPLE = {
         stub.setAttribute('aria-expanded', 'false'); stub.addEventListener('click', function () { open[i.id] = true; save(); gate = gates(); tree(); });
         return li(1, i.id, nodeBtn(by[i.id]), [li(2, null, stub)]);
       }
-      if (count) { var hide = el('button', { type: 'button', className: 'unfold', text: 'Fold ' + by[i.id].label }); hide.setAttribute('aria-expanded', 'true'); hide.addEventListener('click', function () { open[i.id] = false; if (sel && icpOf(sel) === i && sel !== i.id) sel = null; save(); gate = gates(); tree(); editor(); }); vpLis.push(li(2, null, hide)); }
+      if (count) { var hide = el('button', { type: 'button', className: 'unfold' }, [document.createTextNode(count + (count === 1 ? ' value proposition' : ' value propositions')), el('b', { text: 'Hide' })]); hide.setAttribute('aria-expanded', 'true'); hide.setAttribute('aria-label', 'Hide the value propositions for ' + by[i.id].label); hide.addEventListener('click', function () { open[i.id] = false; if (sel && icpOf(sel) === i && sel !== i.id) sel = null; save(); gate = gates(); tree(); editor(); }); vpLis.unshift(li(2, null, hide)); }
       return li(1, i.id, nodeBtn(by[i.id]), vpLis);
     });
     icpLis.push(li(1, null, slot('new:icp', state.icps.length ? 'Another ICP' : 'Who it is for (ICP)', txt(state.idea) ? '' : 'Describe the idea first', function () { var i = { id: newId(), name: '', experience: '', feeling: '', who: '', trigger: '', status: 'guess', importance: 3, evidence: 1, valueProps: [] }; state.icps.push(i); edits[i.id] = 1; fresh = i.id; save(); tree(); first(); select(i.id); }), chain(2, 'new:icp', [['vp', 'Value proposition'], ['o', 'Offer'], ['x', 'Experiment']])));
