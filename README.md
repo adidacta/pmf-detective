@@ -65,6 +65,16 @@ Ideas you rule out stay on the map as dead ends, with the reason. Clearing or re
 
 **Results.** Tell Claude what happened and the map records a verdict. A Go unlocks product assumptions for that branch.
 
+## Sharing a map
+
+On the map, **Share** > **Map and session** downloads two files: the map, and a short how-to-open note. Send both. The other person attaches both in Claude Code and says "Open this PMF map"; Claude opens it with the plugin and they carry on from where you stopped.
+
+If their plugin is older than the map, Claude tells them to update before opening it, and changes nothing. If it is newer, the map is brought up to date automatically.
+
+For someone who only needs to read the map, send `pmf/playground.html`. It opens in any browser, with no Claude needed. A PDF export is planned.
+
+Sharing is a handover, not live collaboration: if two people edit separately, the last file opened wins. Every version is kept in `pmf/history/`.
+
 ## Commands
 
 | Command | What it does |

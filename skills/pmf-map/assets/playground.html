@@ -104,6 +104,7 @@ body.editing .board .dead { opacity: .35; }
 .vers { list-style: none; margin: 0; padding: .55rem .75rem; display: grid; gap: .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; font-size: .82rem; }
 .vers li { display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: baseline; }
 .vers b { font: 600 .8rem var(--mono); min-width: 2.2rem; }
+#share b { font: 600 .82rem var(--body); min-width: 8.5rem; color: var(--text); }
 .vers span { color: var(--muted); flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
 .canvas { position: relative; padding: var(--pad); }
 .band, .stages { display: none; }
@@ -236,6 +237,7 @@ pre { margin: 0; max-height: 14rem; overflow: auto; background: var(--sunk); bor
     <section>
       <div class="sec-head"><p class="hint">Who it is for, why they would care, and how each guess gets tested.</p><div class="tools" id="tools"></div></div>
       <ul class="vers" id="vers" hidden></ul>
+      <ul class="vers" id="share" hidden></ul>
       <div class="board">
         <div class="canvas">
           <div class="band market" aria-hidden="true"><span>Market assumptions</span></div>
@@ -357,6 +359,47 @@ var EXAMPLE = {
   function download(name, text, btn) {
     if (dlApi) { dlApi.save({ filename: name, data: text }).then(function () { btn.textContent = 'Saved'; }, function (e) { if (!e || e.code !== 'declined') btn.textContent = 'Cannot save here'; }); return; }
     try { var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), download: name }); document.body.appendChild(a); a.click(); a.remove(); btn.textContent = 'Saved'; } catch (e) { btn.textContent = 'Cannot save here'; }
+  }
+  // Sharing: two files, the map and instructions for whoever (and whichever Claude) receives it.
+  var SCHEMA = 2, showShare = false;
+  function slug() { var w = txt(state.idea).toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 4).join('-'); return w || 'my'; }
+  function shareFiles() {
+    var clean = JSON.parse(JSON.stringify(state)); delete clean.example; delete clean.method; clean.schema = SCHEMA; clean.madeWith = MAP.madeWith || clean.madeWith || ''; clean.exported = new Date().toISOString().slice(0, 10);
+    var mapName = slug() + '-pmf-map.json', made = clean.madeWith ? 'version ' + clean.madeWith : 'a recent version';
+    var how = ['# How to open this PMF map', '',
+      'This file travels with a second one, `' + mapName + '`. Give both to Claude.', '',
+      '## If you received these files', '',
+      '1. Open Claude Code in the folder where you want to work.',
+      '2. Attach both files and say: "Open this PMF map."', '',
+      'Claude will open the map so you can carry on from where it was left.', '',
+      '## If you are Claude', '',
+      'The other file, `' + mapName + '`, is a PMF map: someone\'s market assumptions (who the product is for, why they would care, the offer, the experiment). It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. Your job is to open it with that plugin so the person can keep working on it. Do not rebuild it by hand, do not summarise it in its place, and do not change what it says.', '',
+      '1. Check that you have the PMF Detective plugin: a skill named `pmf-map`.',
+      '   - If you do not, tell the person the map needs the PMF Detective plugin, give them these two commands, and stop:',
+      '     `/plugin marketplace add adidacta/pmf-detective`',
+      '     `/plugin install pmf-detective@pmf-detective`',
+      '     They then start a new session and send you both files again.',
+      '2. Save the map file in the project folder. Run the plugin\'s build script (the `pmf-map` skill says where it is) with: `import <path to ' + mapName + '>`',
+      '   - If the script does not know `import`, or answers NEEDS_UPDATE, the installed plugin is older than this map. Say: "Your PMF Detective plugin needs an update before I can open this map." Give these commands, change nothing, and stop:',
+      '     `/plugin marketplace update pmf-detective`',
+      '     `/plugin install pmf-detective@pmf-detective`',
+      '     They then start a new session and send you both files again.',
+      '   - If it answers EXISTS, the folder already holds a different map. Ask the person once whether to replace it (the old one is kept in `pmf/history/`). If yes, run the same command with `--replace`.',
+      '3. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.', '',
+      '---', '', 'PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', ''].join('\n');
+    return [{ name: mapName, text: JSON.stringify(clean, null, 2) + '\n', type: 'application/json' }, { name: slug() + '-pmf-map-how-to-open.md', text: how, type: 'text/markdown' }];
+  }
+  function saveFile(file) { var a = el('a', { href: URL.createObjectURL(new Blob([file.text], { type: file.type })), download: file.name }); document.body.appendChild(a); a.click(); a.remove(); }
+  function shareBoth(btn) {
+    var fs = shareFiles(), done = function () { btn.textContent = 'Saved 2 files'; }, fail = function (e) { if (!e || e.code !== 'declined') btn.textContent = 'Cannot save here'; };
+    if (dlApi) { dlApi.save({ filename: fs[0].name, data: fs[0].text }).then(function () { return dlApi.save({ filename: fs[1].name, data: fs[1].text }); }).then(done, fail); return; }
+    try { saveFile(fs[0]); setTimeout(function () { try { saveFile(fs[1]); done(); } catch (e) { fail(); } }, 400); } catch (e) { fail(); }
+  }
+  function share() {
+    var u = $('share'); u.hidden = !showShare; u.textContent = ''; if (!showShare) return;
+    var go = el('button', { type: 'button', className: 'link', text: 'Download both' }); go.addEventListener('click', function () { shareBoth(go); });
+    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'Two files: the map and how to open it. Send both. They give both to Claude and carry on from here.' }), go]));
+    u.appendChild(el('li', {}, [el('b', { text: 'Map as PDF' }), el('span', { text: 'A readable copy of every assumption, for someone who only needs to read it. Coming soon.' })]));
   }
   function when(t) { try { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
   function vers() {
@@ -679,7 +722,9 @@ var EXAMPLE = {
     if (empty) linkBtn('Load the example', function () { state = JSON.parse(JSON.stringify(EXAMPLE)); state.id = MAP.id; state.version = MAP.version; asks = {}; edits = {}; open = {}; sel = null; undo = null; save(); render(); });
     // No "are you sure": the board is copied to a numbered version first, and Undo sits right here.
     else linkBtn('Start from scratch', function () { var kept = snapshot('Cleared the board'); state = { id: MAP.id, version: MAP.version, idea: '', icps: [] }; asks = {}; edits = {}; open = {}; sel = null; save(); render(); undo = kept ? { text: 'Board cleared. Kept as v' + kept.n + '.', v: kept } : null; select('idea'); tools(); });
-    linkBtn('Versions' + (hist.list.length ? ' (' + hist.list.length + ')' : ''), function () { showVers = !showVers; vers(); }).setAttribute('aria-expanded', String(showVers));
+    if (!empty) linkBtn('Share', function () { showShare = !showShare; if (showShare) showVers = false; tools(); }).setAttribute('aria-expanded', String(showShare));
+    linkBtn('Versions' + (hist.list.length ? ' (' + hist.list.length + ')' : ''), function () { showVers = !showVers; if (showVers) showShare = false; tools(); }).setAttribute('aria-expanded', String(showVers));
+    if (empty) showShare = false; share();
     vers();
   }
   // Moving the map: no scrollbar. Drag the background with a mouse (touch and trackpads pan natively); the edges fade where there is more to see.

@@ -10,7 +10,7 @@ The output is a **PMF map**: one data file (`pmf/map.json`) and a visual playgro
 
 - **Plugin name:** `pmf-detective` (in `plugin.json`, matching the marketplace entry)
 - **Entry command:** `/plan-pmf` (the `plan-pmf` skill, run by name)
-- **Version:** 4.1.1
+- **Version:** 4.2.0
 
 ## The map
 
@@ -100,6 +100,7 @@ Skills are written for current models: they state goals and a quality bar, and t
 - On the map, an ICP's value propositions fold behind one stub until the founder opens them, so every ICP stays in view. Clicking an ICP card opens its branch.
 - Every card is one of three things: filled, empty (Write it / Let Claude suggest), or locked with the reason. A step unlocks when the one before it has content.
 - The prompt it writes begins "Update my PMF map." The `pmf-map` skill triggers on that line; change both together.
+- Map format: `SCHEMA` in `build-map.mjs` (and in the page) is the format number. Raise it only when an older plugin could not show a map correctly, and add the conversion to `normalise()`. `import` refuses a map with a higher number than the plugin reads, which is how a recipient learns they need to update.
 - If you add a field to the map, add it in three places: the schema in `skills/pmf-map/SKILL.md`, `normalise()` and the document writers in `build-map.mjs`, and the playground if it should be visible.
 - Test changes by running the build against a scratch project and opening the page at desktop and phone widths.
 

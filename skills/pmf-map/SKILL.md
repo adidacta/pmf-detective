@@ -4,7 +4,8 @@ description: >
   Keeps the PMF map: the single file (pmf/map.json) that holds the founder's market assumptions,
   and the playground page built from it. Use when a message starts with "Update my PMF map",
   when the founder pastes a prompt copied from the playground, or says "open the map",
-  "show my PMF map", "rebuild the playground", "restore this map", or "go back to version N".
+  "show my PMF map", "rebuild the playground", "restore this map", "go back to version N",
+  "open this PMF map", "share my map", or attaches a file named like something-pmf-map.json.
   Every other PMF Detective skill uses this one to save its work.
 allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
 ---
@@ -42,6 +43,7 @@ pmf/
 |---|---|
 | `node <script> init --idea "one line"` | Creates `pmf/map.json` if there is none, then builds. |
 | `node <script> build` | Normalises the map, gives it the next version number, copies it to `pmf/history/`, regenerates the playground and the three documents. |
+| `node <script> import <file>` | Opens a map someone shared. Checks its format against this plugin first; if the plugin is too old it changes nothing and says so. Then builds. |
 
 Add `--open` to open the playground in the founder's browser.
 
@@ -137,11 +139,26 @@ If the pasted JSON does not parse, say so, ask them to press Copy prompt again, 
 
 If the founder ran `/pmf-map` with nothing after it, build and show the current map and say in one line which version it is and what is on it. If there is no `pmf/map.json`, say so and offer `/plan-pmf`. Anything typed after the command is their request: $ARGUMENTS
 
+## Sharing a map, and opening a shared one
+
+**Sharing** happens on the page: **Share** > **Map and session** downloads two files, `<name>-pmf-map.json` (the map) and `<name>-pmf-map-how-to-open.md` (instructions for the person and for their Claude). The founder sends both. You do not need to do anything; if they ask how to share, point them there. For someone who only needs to read the map, they can send `pmf/playground.html`, which opens in any browser without Claude.
+
+**Opening.** When someone gives you a shared map (a `*-pmf-map.json` file, with or without the instructions file), open it with the script. Never copy it into place by hand: the script is what checks the version.
+
+1. Put the file in the project folder and run `node <script> import <file>`.
+2. Read what it prints:
+   - **NEEDS_UPDATE:** the map was made with a newer plugin than this one. Nothing was changed. Tell the person plainly: "Your PMF Detective plugin needs an update before I can open this map", give the two commands the script printed, and say they need a new session afterwards. Then stop. Do not try to open the map another way.
+   - **EXISTS:** this folder already holds a different map. Ask once whether to replace it, and say the old one stays in `pmf/history/`. On yes, run again with `--replace`.
+   - **Converted from map format...:** the map was older than this plugin and has been brought up to date. Say in one line what was converted.
+3. Show the playground. Say in two or three lines that the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.
+
+Every map carries the format it was written in (`schema`) and the plugin version that last built it (`madeWith`). The script sets both. Do not write them yourself.
+
 ## Restoring a version
 
 "Go back to version N": copy `pmf/history/map-vN.json` over `pmf/map.json`, build, show. The build gives it a new number, so nothing is lost.
 
-"Restore this map" with a pasted `.md` backup from the playground: take the JSON block under its Data heading, write it to `pmf/map.json`, build, show.
+"Restore this map" with a `.md` backup from the playground: run `node <script> import <file> --replace` on it (the script reads the map out of the backup), then show the playground.
 
 ## Writing rules for anything that lands on a card
 
