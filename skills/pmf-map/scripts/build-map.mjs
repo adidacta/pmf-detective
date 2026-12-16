@@ -3,8 +3,11 @@
 //
 //   node build-map.mjs init  [--dir pmf] [--idea "one line"] [--open]
 //   node build-map.mjs build [--dir pmf] [--open]
+//   node build-map.mjs import <file> [--dir pmf] [--replace] [--open]
 //
 // init  creates pmf/map.json if there is none, then builds.
+// import opens a map someone shared (a *-pmf-map.json file, or a Markdown backup holding one). It checks the map's
+//       format against this plugin first and changes nothing if the plugin is too old.
 // build normalises pmf/map.json, gives it the next version number, keeps a copy in pmf/history/,
 //       and regenerates pmf/playground.html, pmf/icp.md, pmf/value-prop.md and pmf/validation-plan.md.
 //
@@ -17,6 +20,15 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
 const here = dirname(fileURLToPath(import.meta.url));
+// The map format this plugin reads and writes. Raise it only when an older plugin could not show a map correctly:
+// 1 = one "pain" line per ICP (before 4.1). 2 = experience, feeling, who exactly, trigger; buyer, user, channel.
+const SCHEMA = 2;
+let PLUGIN = 'unknown';
+try { PLUGIN = JSON.parse(readFileSync(join(here, '..', '..', '..', '.claude-plugin', 'plugin.json'), 'utf8')).version || PLUGIN; } catch {}
+// A map with no format number is format 1 only if it still has a "pain" line; maps built by 4.1 have none and are format 2.
+const schemaOf = (m) => { const n = Math.round(Number(m && m.schema)); if (Number.isFinite(n) && n > 0) return n; return m && Array.isArray(m.icps) && m.icps.some((i) => i && i.pain !== undefined) ? 1 : 2; };
+const UPDATE = 'To update, the person runs these in Claude Code and then starts a new session:\n  /plugin marketplace update pmf-detective\n  /plugin install pmf-detective@pmf-detective';
+function tooNew(m) { return 'NEEDS_UPDATE: this map was made with PMF Detective ' + (txt(m.madeWith) || 'a newer version') + ' (map format ' + schemaOf(m) + '). This plugin is ' + PLUGIN + ' and reads up to format ' + SCHEMA + '. Nothing was changed.\n' + UPDATE; }
 const args = process.argv.slice(2);
 const cmd = args[0];
 const flag = (name) => { const i = args.indexOf('--' + name); return i < 0 ? null : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
@@ -41,7 +53,8 @@ function normalise(m) {
   const seen = new Set();
   const id = (v, p) => { let x = txt(v) || newId(p); while (seen.has(x)) x = newId(p); seen.add(x); return x; };
   const out = { ...m, id: txt(m.id) || newId('map'), version: num(m.version, 0, 1e9, 0), idea: txt(m.idea), icps: Array.isArray(m.icps) ? m.icps : [] };
-  delete out.example; delete out.method;
+  delete out.example; delete out.method; delete out.exported;
+  out.schema = SCHEMA; out.madeWith = PLUGIN;
   out.openQuestions = Array.isArray(m.openQuestions) ? m.openQuestions.map(txt).filter(Boolean) : [];
   out.icps = out.icps.map(({ pain, ...i }) => ({
     // "pain" is the field older maps used. It becomes the experience when the new fields are empty.
@@ -134,6 +147,8 @@ async function build() {
   if (!existsSync(mapPath)) { console.error('No ' + mapPath + '. Run: node build-map.mjs init'); process.exit(1); }
   let raw;
   try { raw = JSON.parse(readFileSync(mapPath, 'utf8')); } catch (e) { console.error('pmf/map.json is not valid JSON: ' + e.message); process.exit(1); }
+  if (schemaOf(raw) > SCHEMA) { console.error(tooNew(raw)); process.exit(2); }
+  const from = schemaOf(raw), hadContent = txt(raw.idea) || (Array.isArray(raw.icps) && raw.icps.length);
   const m = normalise(raw);
   const hist = join(dir, 'history'); mkdirSync(hist, { recursive: true });
   const last = readdirSync(hist).map((f) => +(f.match(/^map-v(\d+)\.json$/) || [])[1]).filter(Number.isFinite).reduce((a, b) => Math.max(a, b), 0);
@@ -153,6 +168,7 @@ async function build() {
   writeFileSync(join(dir, 'validation-plan.md'), planDoc(m));
   const vps = m.icps.flatMap((i) => i.valueProps);
   console.log('Built version ' + m.version + ': ' + m.icps.length + ' ICPs, ' + vps.length + ' value propositions, ' + vps.filter((v) => v.experiment).length + ' experiments.');
+  if (from < SCHEMA && hadContent) console.log('Converted from map format ' + from + ' to ' + SCHEMA + (from === 1 ? ': each ICP\'s old "pain" line is now its experience, and its feeling is empty.' : '.'));
   console.log('Playground: ' + page);
   if (flag('open')) console.log((await open(page)) ? 'Asked the system to open it in a browser. If nothing appeared, publish or open this file for the user: ' + page : 'Could not open a browser here. Publish or open this file for the user: ' + page);
 }
@@ -163,4 +179,22 @@ if (cmd === 'init') {
   else console.log('pmf/map.json already exists; keeping it.');
   await build();
 } else if (cmd === 'build') await build();
-else { console.log('Usage: node build-map.mjs <init|build> [--dir pmf] [--idea "one line"] [--open]'); process.exit(cmd ? 1 : 0); }
+else if (cmd === 'import') {
+  const file = args[1] && !args[1].startsWith('--') ? resolve(args[1]) : null;
+  if (!file || !existsSync(file)) { console.error('Give the map file: node build-map.mjs import <file>'); process.exit(1); }
+  let text = readFileSync(file, 'utf8'), incoming;
+  const fenced = text.match(/```json\s*([\s\S]*?)```/);   // a Markdown backup carries the map in a json block
+  try { incoming = JSON.parse(fenced ? fenced[1] : text); } catch (e) { console.error('That file does not hold a readable PMF map: ' + e.message); process.exit(1); }
+  if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.icps)) { console.error('That file does not hold a PMF map (no list of ICPs in it).'); process.exit(1); }
+  if (schemaOf(incoming) > SCHEMA) { console.error(tooNew(incoming)); process.exit(2); }
+  if (existsSync(mapPath) && !flag('replace')) {
+    let mine = null; try { mine = JSON.parse(readFileSync(mapPath, 'utf8')); } catch {}
+    if (mine && mine.id !== incoming.id && (txt(mine.idea) || (Array.isArray(mine.icps) && mine.icps.length))) {
+      console.error('EXISTS: this folder already has a different map ("' + txt(mine.idea).slice(0, 80) + '"). Nothing was changed. Ask the person whether to replace it; it stays in pmf/history/ either way. To replace, run the same command with --replace.'); process.exit(3);
+    }
+  }
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(mapPath, JSON.stringify(incoming, null, 2) + '\n');
+  console.log('Opened the shared map' + (txt(incoming.madeWith) ? ', made with PMF Detective ' + incoming.madeWith : '') + '.');
+  await build();
+} else { console.log('PMF Detective ' + PLUGIN + ', map format ' + SCHEMA + '\nUsage: node build-map.mjs <init|build|import <file>> [--dir pmf] [--idea "one line"] [--replace] [--open]'); process.exit(cmd ? 1 : 0); }
