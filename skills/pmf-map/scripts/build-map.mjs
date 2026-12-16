@@ -169,6 +169,13 @@ async function build() {
   const vps = m.icps.flatMap((i) => i.valueProps);
   console.log('Built version ' + m.version + ': ' + m.icps.length + ' ICPs, ' + vps.length + ' value propositions, ' + vps.filter((v) => v.experiment).length + ' experiments.');
   if (from < SCHEMA && hadContent) console.log('Converted from map format ' + from + ' to ' + SCHEMA + (from === 1 ? ': each ICP\'s old "pain" line is now its experience, and its feeling is empty.' : '.'));
+  // Advisory checks. They never block a build; they tell Claude what to look at again.
+  const provider = /\b(we|our|ours|platform|app|software|solution|product|feature|features|dashboard|algorithm|ai|ai-powered|automat\w*|integrat\w*)\b/i, latin = (t) => /[a-z]/i.test(t) && !/[\u0590-\u06ff]/.test(t);
+  m.icps.filter((i) => i.status !== 'ruledOut').forEach((i, n) => {
+    if (i.feeling && latin(i.feeling) && !/^\s*["\u201c]?i feel\b/i.test(i.feeling)) console.log('CHECK: ICP ' + (n + 1) + ' feeling does not open with "I feel" and a named emotion: "' + i.feeling.slice(0, 80) + '"');
+    if ((i.experience || i.name) && !i.feeling) console.log('CHECK: ICP ' + (n + 1) + ' has no feeling yet.');
+    i.valueProps.filter((v) => v.status !== 'ruledOut' && v.message && latin(v.message)).forEach((v) => { const hit = v.message.match(provider); if (hit) console.log('CHECK: a message for ICP ' + (n + 1) + ' may be talking about the product ("' + hit[0] + '"): "' + v.message.slice(0, 90) + '". A message stays in the customer\'s world.'); });
+  });
   console.log('Playground: ' + page);
   if (flag('open')) console.log((await open(page)) ? 'Asked the system to open it in a browser. If nothing appeared, publish or open this file for the user: ' + page : 'Could not open a browser here. Publish or open this file for the user: ' + page);
 }

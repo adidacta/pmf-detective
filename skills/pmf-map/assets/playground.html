@@ -291,7 +291,7 @@ var EXAMPLE = {
   id: "example", version: 4, example: true,
   idea: "A tool that fills cancelled appointment slots for small clinics from a waiting list.",
   icps: [
-    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "- Owns the practice, 1 to 3 chairs\n- Runs the schedule personally\n- Already pays for a reminder tool", experience: "A patient cancels in the morning and the chair sits empty while two staff wait around.", feeling: "Robbed. I am paying people to do nothing, and it happens every week.", trigger: "Just hired a second hygienist, so an empty hour now costs double.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
+    { id: "icp1", name: "Owner-dentists with 1 to 3 chairs", who: "- Owns the practice, 1 to 3 chairs\n- Runs the schedule personally\n- Already pays for a reminder tool", experience: "A patient cancels in the morning and the chair sits empty while two staff wait around.", feeling: "I feel resentful: I am paying people to do nothing, and it happens every week.", trigger: "Just hired a second hygienist, so an empty hour now costs double.", status: "chosen", importance: 5, evidence: 2, scoreWhy: "If these owners don't feel the cost, there is no product. Evidence so far is forum complaints only.",
       valueProps: [
         { id: "vp1", angle: "Outcome-led", message: "A full chair every hour, without chasing anyone", status: "chosen", importance: 4, evidence: 1, scoreWhy: "Untested wording. Nobody has seen it yet.",
           offer: "- What you get: a tool that refills cancelled slots from your own patient list\n- What it costs: your email, and first month free for the first 20 practices\n- What to do: join the waiting list",
@@ -299,14 +299,14 @@ var EXAMPLE = {
           product: { product: "", businessModel: "" } },
         { id: "vp2", angle: "Pain-led", message: "Stop paying staff to stare at an empty chair", status: "ruledOut", importance: 3, evidence: 1, scoreWhy: "Reads as blaming the owner.", offer: "", experiment: null, product: { product: "", businessModel: "" } }
       ] },
-    { id: "icp2", name: "Office managers at multi-site physio clinics", who: "Managers responsible for utilisation across several locations.", experience: "Head office sends a utilisation report every Monday and my sites are always under target.", feeling: "Blamed for a number I cannot control.", trigger: "", status: "backup", importance: 4, evidence: 2, scoreWhy: "Real pain, but they need sign-off to buy, which slows any test.",
+    { id: "icp2", name: "Office managers at multi-site physio clinics", who: "Managers responsible for utilisation across several locations.", experience: "Head office sends a utilisation report every Monday and my sites are always under target.", feeling: "I feel powerless: I get blamed for a number I cannot control.", trigger: "", status: "backup", importance: 4, evidence: 2, scoreWhy: "Real pain, but they need sign-off to buy, which slows any test.",
       valueProps: [
         { id: "vp3", angle: "Identity-led", message: "Hit your utilisation target without being the one who makes the calls", status: "guess", importance: 3, evidence: 1, scoreWhy: "",
           offer: "A 20-minute call to see how three clinics like yours refill slots.",
           experiment: { method: "10 conversations with office managers", passMark: "6 of 10 describe the problem unprompted.", impact: 6, confidence: 4, ease: 4, result: "", verdict: "none" },
           product: { product: "", businessModel: "" } }
       ] },
-    { id: "icp3", name: "Solo therapists in private practice", who: "Therapists working alone with a fixed weekly caseload.", experience: "A client cancels the same day and the hour is gone.", feeling: "Annoyed, but the cancellation fee covers it.", trigger: "", status: "ruledOut", importance: 2, evidence: 4, scoreWhy: "A cancellation fee already covers the loss.", valueProps: [] }
+    { id: "icp3", name: "Solo therapists in private practice", who: "Therapists working alone with a fixed weekly caseload.", experience: "A client cancels the same day and the hour is gone.", feeling: "I feel mildly annoyed: the cancellation fee covers it.", trigger: "", status: "ruledOut", importance: 2, evidence: 4, scoreWhy: "A cancellation fee already covers the loss.", valueProps: [] }
   ]
 };
 
@@ -551,10 +551,11 @@ var EXAMPLE = {
   function fitAll() { [].forEach.call(document.querySelectorAll('#editor textarea'), fit); }
   var rolesOpen = null;
   function touched(id, key) { var e = edits[id]; if (!e || typeof e !== 'object') e = edits[id] = {}; if (key) e[key] = 1; undo = null; save(); dock(); }
-  function field(obj, key, label, big, ownerId, live) {
+  function field(obj, key, label, big, ownerId, live, hint) {
     var id = 'f-' + ownerId.replace(/\W/g, '') + '-' + key, input = el('textarea', { id: id, value: obj[key] || '', dir: 'auto', rows: big || 1 });
     if (!big) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });   // a one-line field: it wraps, but takes no line breaks
     input.addEventListener('input', function () { if (!big && /[\r\n]/.test(input.value)) input.value = input.value.replace(/\s*[\r\n]+\s*/g, ' '); obj[key] = input.value; fit(input); touched(ownerId, ('risk' in obj && 'type' in obj ? 'channel.' : '') + key); redrawBranch(ownerId); if (live !== false) first(); });
+    if (hint) input.placeholder = hint;
     return el('label', { className: 'f', htmlFor: id, text: label }, [input]);
   }
   function slider(obj, key, label, max, ownerId) {
@@ -607,8 +608,8 @@ var EXAMPLE = {
       d.open = !!(txt(a.buyer) || txt(a.user) || c.type !== 'direct' || rolesOpen === a.id); d.addEventListener('toggle', function () { rolesOpen = d.open ? a.id : null; fitAll(); }); return d;
     }
     if (x.type === 'idea') kids = [field(state, 'idea', 'The idea, in one line', 3, 'idea')];
-    if (x.type === 'icp') kids = [field(a, 'experience', 'What they experience: what they see happening that they call a problem', 2, a.id), field(a, 'feeling', 'How it makes them feel, in their words', 1, a.id, false), field(a, 'name', 'Who exactly: the short name for this card', 0, a.id), field(a, 'who', 'The filters that narrow it: role, company, place, what they use today', 2, a.id, false), field(a, 'trigger', 'What just changed that makes them act now', 1, a.id, false), roles(), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['check', 'roles', 'research', 'valueProps', 'score'])];
-    if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care (the message)', 2, a.id), field(a, 'angle', 'Angle', 0, a.id)].concat(txt(x.icp.buyer) || txt(x.icp.user) ? [pick(a, 'audience', 'Who this message is written for', AUDIENCE, a.id)] : []).concat([ pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])]);
+    if (x.type === 'icp') kids = [field(a, 'experience', 'What they experience: what they see happening that they call a problem', 2, a.id), field(a, 'feeling', 'How it makes them feel: name the emotion, then their words', 1, a.id, false, 'I feel anxious: I lie awake before payroll.'), field(a, 'name', 'Who exactly: the short name for this card', 0, a.id), field(a, 'who', 'The filters that narrow it: role, company, place, what they use today', 2, a.id, false), field(a, 'trigger', 'What just changed that makes them act now', 1, a.id, false), roles(), pick(a, 'status', 'Status', STATUS, a.id), scores(), evidence(), askButtons(a.id, ['check', 'roles', 'research', 'valueProps', 'score'])];
+    if (x.type === 'vp') kids = [field(a, 'message', 'Why they should care: their world only, no product', 2, a.id, undefined, 'Their situation and the future they want. Nothing about the product or how it works.'), field(a, 'angle', 'Angle', 0, a.id)].concat(txt(x.icp.buyer) || txt(x.icp.user) ? [pick(a, 'audience', 'Who this message is written for', AUDIENCE, a.id)] : []).concat([ pick(a, 'status', 'Status', STATUS, a.id), scores(), askButtons(a.id, ['kill', 'score'])]);
     if (x.type === 'offer') kids = [field(a, 'offer', 'The offer you will pitch them, in full', 7, x.id, false)].concat(txt(a.offer) ? [askButtons(x.id, ['offer'])] : []);
     if (x.type === 'exp') {
       if (!a.experiment) kids = [el('p', { className: 'why', text: 'No experiment yet for this offer.' })];
@@ -670,7 +671,7 @@ var EXAMPLE = {
     state.icps.forEach(function (i, n) {
       var nv = 'new:vp:' + i.id, who = 'ICP ' + (n + 1) + ' "' + icpTitle(i) + '"';
       if (q(nv)) { var has = (i.valueProps || []).length, m = [nv + '>o', nv + '>o>x'].filter(q).length;
-        out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
+        out.push((has ? 'Suggest one more value proposition for ' + who + ', from a different angle than the ones already there, written from inside their world with no mention of the product.' : 'Suggest three value propositions for ' + who + ', each from a different angle, and mark the one you would test first. Write each from inside their world (their situation and the future they want), with no mention of the product, the company or how anything works.') + (m ? ' For ' + (has ? 'it' : 'the one you would test first') + ', also write the offer' + (m > 1 ? ' and design the experiment' : '') + '.' : '')); }
       (i.valueProps || []).forEach(function (v) {
         var o = q(v.id + ':o'), x = q(v.id + ':x'), vp = '"' + (v.message || 'Untitled') + '" (' + who + ')';
         if (o) out.push('Write the offer for the value proposition ' + vp + ': what they get, what it costs them, and what they do next.' + (x ? ' Then design the cheapest experiment that puts that offer in front of real people within two weeks, with a pass mark set in advance.' : ''));
@@ -682,11 +683,11 @@ var EXAMPLE = {
   function prompt() {
     var lines = ['Update my PMF map.', ''], todo = fills(), added = mine();
     Object.keys(asks).forEach(function (k) { var id = k.split('|')[0], t = k.split('|')[1], x = find(id); if (!x || t === 'suggest') return; var what = x.label + ' "' + x.title + '"';
-      todo.push(t === 'check' ? 'Check ' + what + ' against the ICP frame and fix what fails, keeping my meaning: is the experience something they would see for themselves, with no diagnosis or solution in it; is the feeling specific and tied to that experience; could I find ten of them this week; is there a reason they would act now. Tell me in a line which parts you changed.'
+      todo.push(t === 'check' ? 'Check ' + what + ' against the ICP frame and fix what fails, keeping my meaning: is the experience something they would see for themselves, with no diagnosis or solution in it; does the feeling open with "I feel" and one named emotion, then say it in their words; could I find ten of them this week; is there a reason they would act now. Tell me in a line which parts you changed.'
         : t === 'roles' ? 'For ' + what + ', work out who decides and pays, who uses it, and how it reaches them: directly, through someone who has to say yes, or through a platform. For a platform, write what it could do to me (fees, visibility, rule changes).'
         : t === 'research' ? 'Research ' + what + ': find evidence that they experience this and feel this way, with links and exact quotes, then have a sceptic try to knock it down. Say "not found" where there is none.'
-        : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why.'
-        : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise something the product does not do. Rewrite it if it fails.'
+        : t === 'valueProps' ? 'Suggest three value propositions for ' + what + ', each from a different angle, and say which you would test first and why. Write each from inside their world (their situation and the future they want), with no mention of the product, the company or how anything works.'
+        : t === 'kill' ? 'Run the kill tests on ' + what + ': could a competitor say the same line, would the reader shrug, does it promise a future the product cannot deliver, and is every word about their world, with nothing about the product, the company or how it works. Rewrite it if it fails.'
         : t === 'offer' ? 'Rewrite the offer for "' + x.title + '": what they get, what it costs them, and what they do next. Plain words, a few sentences.'
         : t === 'experiment' ? 'Redesign the experiment for "' + x.title + '": the cheapest way to put the offer in front of real people within two weeks, with a pass mark set in advance.'
         : t === 'product' ? 'Draft the product assumptions behind "' + x.title + '": how the product delivers that value, and how the business keeps and captures it.'

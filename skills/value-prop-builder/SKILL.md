@@ -25,6 +25,24 @@ Every message is built from two parts.
 
 The Callout must make them feel **seen, never judged**. Sit on "there must be a better way", not "you're doing it wrong". A line that blames the reader is ruled out however accurate it is.
 
+## Their world only
+
+A value proposition answers one question: why should this person care? The answer lives entirely in their world. They do not care about the product, the company, or how the sauce gets made. They care about where they are now, and the gap between that and where they want to be.
+
+So the message is written as if the product did not exist yet, by someone who knows only the customer:
+
+- **In:** who they are, what they are living through (the card's `experience`), how it feels (`feeling`), and the future they want.
+- **Out:** the product or its name, the company, "we", "our", "us", features, how it works, the technology ("AI-powered", "automated", "platform", "app", "dashboard", "integration"), the category ("the first ... for ..."), prices, and anything the customer would only know after hearing the pitch.
+
+The Magnet is an outcome in their life ("a full chair every hour"), never a mechanism ("automatic waitlist matching"). If a sentence could only have been written by someone who has seen the product, it does not belong on this card.
+
+The product enters one step later, in the offer. That division is the point: the message earns their attention, the offer tells them what to do with it.
+
+Three quick tells that a line has left their world:
+- It has a verb whose subject is the product or the company ("fills", "automates", "helps you", "lets you").
+- It would still make sense on the company's About page.
+- The customer could not have said it about themselves before meeting you.
+
 ## One reader per message
 
 When the ICP has a `buyer` who is not the `user`, every message is written for one of them, and the card says which in `audience`. A line that tries to speak to both lands with neither: the user wants the pain gone, the buyer wants the number their boss watches to move.
@@ -54,12 +72,19 @@ Run every candidate through these before it reaches the map. They need no resear
 
 1. **Competitor test.** Could a competitor print the same line unchanged? Then it says nothing.
 2. **Shrug test.** Would the ICP read it and think "so what"? Name the consequence or cut it.
-3. **Promise test.** Does it promise something the product, as described, does not do?
+3. **Promise test.** Does it promise a future the product, as described, cannot deliver? (Check this against the idea without naming the product in the line.)
 4. **That's-me test.** Does the Callout use a label they use for themselves?
 5. **Blame test.** Does it imply they are careless, behind or stupid?
 6. **Bar test.** Could the founder say it out loud to this person in a bar without either of them wincing?
+7. **Their-world test.** Read it as the customer, knowing nothing about the product or the company. Is every word about their situation and the future they want? Any mention of the product, the company, a feature, or how it works fails. This is the test most drafts fail, so run it last and on every line.
 
-A line that fails is rewritten or goes on the map as `ruledOut` with the failed test named in `scoreWhy`. Put one or two instructive failures on the map; the founder learns as much from why a line died as from the winner.
+### Check before it reaches the map
+
+Before any message is written to the map, run it through the tests as a loop: draft, test, rewrite, test again. Do it silently. A line that fails the their-world test is never put on the map as a live option, however good it sounds: rewrite it from the customer's side until it passes.
+
+After the build, the script may print lines starting with `CHECK:`. Each names a message or a feeling that looks wrong (a product word in a message, a feeling with no named emotion). For a card you wrote, fix it and build again before replying. For a card the founder wrote, leave their words alone and mention it in your reply in one line.
+
+A line that fails any other test is rewritten or goes on the map as `ruledOut` with the failed test named in `scoreWhy`. Put one or two instructive failures on the map; the founder learns as much from why a line died as from the winner.
 
 When asked to "run the kill tests" on an existing card, report each test as pass or fail in a line, then rewrite only if it failed, keeping the founder's original as a `ruledOut` sibling.
 
@@ -67,7 +92,7 @@ When asked to "run the kill tests" on an existing card, report each test as pass
 
 ### Fast draft (no questions)
 
-The mode for playground prompts. For the ICP in question: gather their language, write candidates across the angles, run the kill tests, put **three** survivors on the map as `guess` with your pick as `chosen`, plus the instructive failures. `evidence` is 1 for all: nobody has seen these lines yet. Say so in `scoreWhy`.
+The mode for playground prompts. For the ICP in question: gather their language, write candidates across the angles from inside their world, run the kill tests, put **three** survivors on the map as `guess` with your pick as `chosen`, plus the instructive failures. `evidence` is 1 for all: nobody has seen these lines yet. Say so in `scoreWhy`.
 
 When the ICP already has value propositions and the request is for one more, write one from an angle not yet on the map.
 
