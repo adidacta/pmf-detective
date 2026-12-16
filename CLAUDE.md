@@ -41,6 +41,8 @@ skills/
 └── outreach-builder/       Mom Test outreach, when the experiment is conversations
 commands/
 ├── pmf-status.md  update-icp.md  update-value-prop.md
+scripts/
+└── check.mjs               Run before every commit (see below)
 ```
 
 ## What the founder's project gets
@@ -104,6 +106,16 @@ Skills are written for current models: they state goals and a quality bar, and t
 - Map format: `SCHEMA` in `build-map.mjs` (and in the page) is the format number. Raise it only when an older plugin could not show a map correctly, and add the conversion to `normalise()`. `import` refuses a map with a higher number than the plugin reads, which is how a recipient learns they need to update.
 - If you add a field to the map, add it in three places: the schema in `skills/pmf-map/SKILL.md`, `normalise()` and the document writers in `build-map.mjs`, and the playground if it should be visible.
 - Test changes by running the build against a scratch project and opening the page at desktop and phone widths.
+
+## Before every commit
+
+The prompt maker (the prompt the page writes) and the share files (the map and its how-to-open note) are the two places where the page speaks for the skills. They go stale silently when a skill, a field or a script message changes, so they are re-checked on every commit, three ways:
+
+- **`node scripts/check.mjs`** tests what a script can: every field is in the schema, the build script, the side panel and the prompt's labels; the prompt carries each rule the skills depend on; the how-to-open note, the skill and the script use the same answers (`NEEDS_UPDATE`, `EXISTS`, `CHECK`); and the script behaves as they describe. With Playwright installed it also drives the page in a browser.
+- **A Claude Code hook** (`.claude/settings.json`) runs that check before any `git commit` Claude makes here. A failure stops the commit. A pass comes with a reminder to judge the wording, which no script can.
+- **GitHub Actions** (`.github/workflows/check.yml`) runs the same check, with the browser, on every push and pull request.
+
+When you change a rule in a skill, add a field, or change what the build script prints, update the prompt maker and the share note in the same commit, and add a line to `scripts/check.mjs` so the next change cannot quietly undo it.
 
 ## What's gitignored
 

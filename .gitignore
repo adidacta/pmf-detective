@@ -6,4 +6,5 @@ pmf/
 
 # Build artifacts
 node_modules/
+package-lock.json
 *.png
