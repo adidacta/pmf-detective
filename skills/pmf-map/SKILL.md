@@ -5,7 +5,8 @@ description: >
   and the playground page built from it. Use when a message starts with "Update my PMF map",
   when the founder pastes a prompt copied from the playground, or says "open the map",
   "show my PMF map", "rebuild the playground", "restore this map", "go back to version N",
-  "open this PMF map", "share my map", or attaches a file named like something-pmf-map.json.
+  "open this PMF map", "share my map", or attaches a file named like something-pmf-map.md
+  (or the older something-pmf-map.json).
   Every other PMF Detective skill uses this one to save its work.
 allowed-tools: Read, Write, Edit, Glob, Bash, WebSearch, AskUserQuestion, Task
 ---
@@ -142,9 +143,9 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
 
 ## Sharing a map, and opening a shared one
 
-**Sharing** happens on the page: **Share** > **Map and session** downloads two files, `<name>-pmf-map.json` (the map) and `<name>-pmf-map-how-to-open.md` (instructions for the person and for their Claude). The founder sends both. You do not need to do anything; if they ask how to share, point them there. For someone who only needs to read the map, they can send `pmf/playground.html`, which opens in any browser without Claude.
+**Sharing** happens on the page: **Share** > **Map and session** > **Download map** saves one file, `<name>-pmf-map.md`. It opens with instructions for the person and for their Claude, and ends with the map in a json block. The founder sends that one file. You do not need to do anything; if they ask how to share, point them there. For someone who only needs to read the map, they can send `pmf/playground.html`, which opens in any browser without Claude.
 
-**Opening.** When someone gives you a shared map (a `*-pmf-map.json` file, with or without the instructions file), open it with the script. Never copy it into place by hand: the script is what checks the version.
+**Opening.** When someone gives you a shared map (a `*-pmf-map.md` file, or a bare `*-pmf-map.json` from versions 4.2.0 to 4.2.2), open it with the script. The script reads the map out of the Markdown file itself; do not copy the json block out first. Never copy it into place by hand: the script is what checks the version.
 
 1. Put the file in the project folder and run `node <script> import <file>`.
 2. Read what it prints:

@@ -24,7 +24,7 @@ If the founder typed something after the command, treat it as their idea: $ARGUM
 
 Before any question, the founder should see where this is going.
 
-0. If the founder gave you a shared map (a `*-pmf-map.json` file), open it the way `pmf-map` describes under "Opening a shared one" and continue from what is on it.
+0. If the founder gave you a shared map (a `*-pmf-map.md` file, or an older `*-pmf-map.json`), open it the way `pmf-map` describes under "Opening a shared one" and continue from what is on it.
 1. Check for `pmf/map.json`.
    - **None:** run the build script's `init` (see `pmf-map`), passing `--idea` if they already gave one. If the folder holds `icp.md` or `value-prop.md` from version 3 of this plugin, offer to build the map from them: read them, put what they say on the map as it stands (chosen and alternative ICPs, the chosen message and its alternatives), and leave `evidence` scores low unless the files cite sources.
    - **Exists:** build it as it is. Then say in one line what is on it, and continue from the first empty stage. Do not start over unless they ask.

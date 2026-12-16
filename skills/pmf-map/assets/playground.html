@@ -353,7 +353,7 @@ var EXAMPLE = {
       });
     });
     var clean = JSON.parse(JSON.stringify(s)); delete clean.example;
-    L.push('## Data', '', 'To bring this version back, paste this file into Claude and say "restore this map".', '', '```json', JSON.stringify(clean, null, 1), '```', '', '---', '', 'Made with PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '');
+    L.push('## Data', '', 'To bring this version back, give this file to Claude and say "restore this map".', '', '```json', fence(clean), '```', '', '---', '', 'Made with PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '');
     return L.join('\n');
   }
   function download(name, text, btn) {
@@ -362,44 +362,49 @@ var EXAMPLE = {
   }
   // Sharing: two files, the map and instructions for whoever (and whichever Claude) receives it.
   var SCHEMA = 2, showShare = false;
-  function slug() { var w = txt(state.idea).toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 4).join('-'); return w || 'my'; }
-  function shareFiles() {
+  // File names stay plain ASCII: a browser can drop a download name it does not like, and the file then arrives as "download".
+  function slug() { var w = txt(state.idea).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 4).join('-'); return w || 'my'; }
+  // A map inside a Markdown file sits in one ```json block. Backticks in card text are written as ` so they can never close that block early.
+  function fence(obj) { return JSON.stringify(obj, null, 2).replace(/`/g, '\\u0060'); }
+  function shareFile() {
     var clean = JSON.parse(JSON.stringify(state)); delete clean.example; delete clean.method; clean.schema = SCHEMA; clean.madeWith = MAP.madeWith || clean.madeWith || ''; clean.exported = new Date().toISOString().slice(0, 10);
-    var mapName = slug() + '-pmf-map.json', made = clean.madeWith ? 'version ' + clean.madeWith : 'a recent version';
-    var how = ['# How to open this PMF map', '',
-      'This file travels with a second one, `' + mapName + '`. Give both to Claude.', '',
-      '## If you received these files', '',
+    var name = slug() + '-pmf-map.md', made = clean.madeWith ? 'version ' + clean.madeWith : 'a recent version';
+    // The instructions come first and hold no code block of their own: import reads the first json block in the file, and that must be the map.
+    var text = ['# A PMF map: ' + (brief(state.idea, 90) || 'untitled'), '',
+      'This file holds a PMF map: someone\'s market assumptions (who the product is for, why they would care, the offer, the experiment). Give it to Claude to open it and carry on from where it was left.', '',
+      '## If you received this file', '',
       '1. Open Claude Code in the folder where you want to work.',
-      '2. Attach both files and say: "Open this PMF map."', '',
-      'Claude will open the map so you can carry on from where it was left.', '',
+      '2. Attach this file and say: "Open this PMF map."', '',
       '## If you are Claude', '',
-      'The other file, `' + mapName + '`, is a PMF map: someone\'s market assumptions (who the product is for, why they would care, the offer, the experiment). It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. Your job is to open it with that plugin so the person can keep working on it. Do not rebuild it by hand, do not summarise it in its place, and do not change what it says.', '',
+      'The map is in the Data section at the end of this file. It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. Your job is to open it with that plugin so the person can keep working on it. Do not rebuild it by hand, do not summarise it in its place, and do not change what it says.', '',
       '1. Check that you have the PMF Detective plugin: a skill named `pmf-map`.',
       '   - If you do not, tell the person the map needs the PMF Detective plugin, give them these two commands, and stop:',
       '     `/plugin marketplace add adidacta/pmf-detective`',
       '     `/plugin install pmf-detective@pmf-detective`',
-      '     They then start a new session and send you both files again.',
-      '2. Save the map file in the project folder. Run the plugin\'s build script (the `pmf-map` skill says where it is) with: `import <path to ' + mapName + '>`',
+      '     They then start a new session and send you this file again.',
+      '2. Save this file in the project folder. Run the plugin\'s build script (the `pmf-map` skill says where it is) with: `import <path to ' + name + '>`',
       '   - If the script does not know `import`, or answers NEEDS_UPDATE, the installed plugin is older than this map. Say: "Your PMF Detective plugin needs an update before I can open this map." Give these commands, change nothing, and stop:',
       '     `/plugin marketplace update pmf-detective`',
       '     `/plugin install pmf-detective@pmf-detective`',
-      '     They then start a new session and send you both files again.',
+      '     They then start a new session and send you this file again.',
       '   - If it answers EXISTS, the folder already holds a different map. Ask the person once whether to replace it (the old one is kept in `pmf/history/`). If yes, run the same command with `--replace`.',
       '3. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.',
       '4. The script may print lines starting with CHECK. They point at cards that could be sharper. This is someone else\'s map: change none of them now. If there are any, add one line saying how many cards could be sharpened and offer to do it.', '',
-      '---', '', 'PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', ''].join('\n');
-    return [{ name: mapName, text: JSON.stringify(clean, null, 2) + '\n', type: 'application/json' }, { name: slug() + '-pmf-map-how-to-open.md', text: how, type: 'text/markdown' }];
+      'PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '',
+      '## Data', '', '```json', fence(clean), '```', ''].join('\n');
+    return { name: name, text: text, type: 'text/markdown' };
   }
   function saveFile(file) { var a = el('a', { href: URL.createObjectURL(new Blob([file.text], { type: file.type })), download: file.name }); document.body.appendChild(a); a.click(); a.remove(); }
-  function shareBoth(btn) {
-    var fs = shareFiles(), done = function () { btn.textContent = 'Saved 2 files'; }, fail = function (e) { if (!e || e.code !== 'declined') btn.textContent = 'Cannot save here'; };
-    if (dlApi) { dlApi.save({ filename: fs[0].name, data: fs[0].text }).then(function () { return dlApi.save({ filename: fs[1].name, data: fs[1].text }); }).then(done, fail); return; }
-    try { saveFile(fs[0]); setTimeout(function () { try { saveFile(fs[1]); done(); } catch (e) { fail(); } }, 400); } catch (e) { fail(); }
+  // One click, one file, one download. In a plain browser the page cannot know whether the save finished, so it only says it started.
+  function shareMap(btn) {
+    var f = shareFile();
+    if (dlApi) { dlApi.save({ filename: f.name, data: f.text }).then(function () { btn.textContent = 'Saved'; }, function (e) { if (!e || e.code !== 'declined') btn.textContent = 'Cannot save here'; }); return; }
+    try { saveFile(f); btn.textContent = 'Download started'; } catch (e) { btn.textContent = 'Cannot save here'; }
   }
   function share() {
     var u = $('share'); u.hidden = !showShare; u.textContent = ''; if (!showShare) return;
-    var go = el('button', { type: 'button', className: 'link', text: 'Download both' }); go.addEventListener('click', function () { shareBoth(go); });
-    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'Two files: the map and how to open it. Send both. They give both to Claude and carry on from here.' }), go]));
+    var go = el('button', { type: 'button', className: 'link', text: 'Download map' }); go.addEventListener('click', function () { shareMap(go); });
+    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'One file with the map and how to open it. Send it. They give it to Claude and carry on from here.' }), go]));
     u.appendChild(el('li', {}, [el('b', { text: 'Map as PDF' }), el('span', { text: 'A readable copy of every assumption, for someone who only needs to read it. Coming soon.' })]));
   }
   function when(t) { try { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
