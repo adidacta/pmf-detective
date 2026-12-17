@@ -371,25 +371,46 @@ var EXAMPLE = {
     var name = slug() + '-pmf-map.md', made = clean.madeWith ? 'version ' + clean.madeWith : 'a recent version';
     // The instructions come first and hold no code block of their own: import reads the first json block in the file, and that must be the map.
     var text = ['# A PMF map: ' + (brief(state.idea, 90) || 'untitled'), '',
-      'This file holds a PMF map: someone\'s market assumptions (who the product is for, why they would care, the offer, the experiment). Give it to Claude to open it and carry on from where it was left.', '',
+      'This file holds a PMF map: someone\'s market assumptions (who the product is for, why they would care, the offer, the experiment). The map itself is in the Data section at the end.', '',
       '## If you received this file', '',
-      '1. Open Claude Code in the folder where you want to work.',
-      '2. Attach this file and say: "Open this PMF map."', '',
+      'There are two ways to use it.', '',
+      '- **To talk it through (nothing to install):** attach this file to any Claude chat, by text or by voice. Claude can discuss the map, take your feedback and hand back an updated copy of this file. You will not see the visual map there.',
+      '- **To look at the map (nothing to install):** if a file named playground.html came with this one, open it in your browser. It shows the map as it was when it was shared.',
+      '- **To work on the map visually (recommended):** use Claude Code with the PMF Detective plugin. In Claude Code, open the folder where you want to work, attach this file and say "Open this PMF map."', '',
       '## If you are Claude', '',
-      'The map is in the Data section at the end of this file. It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. Your job is to open it with that plugin so the person can keep working on it. Do not rebuild it by hand, do not summarise it in its place, and do not change what it says.', '',
-      '1. Check that you have the PMF Detective plugin: a skill named `pmf-map`.',
-      '   - If you do not, tell the person the map needs the PMF Detective plugin, give them these two commands, and stop:',
-      '     `/plugin marketplace add adidacta/pmf-detective`',
-      '     `/plugin install pmf-detective@pmf-detective`',
-      '     They then start a new session and send you this file again.',
-      '2. Save this file in the project folder. Run the plugin\'s build script (the `pmf-map` skill says where it is) with: `import <path to ' + name + '>`',
+      'The map is in the Data section at the end of this file. It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. First see which of the two cases below you are in: whether you have a skill named `pmf-map`.', '',
+      '### You have the PMF Detective plugin', '',
+      'Open the map with the plugin so the person can keep working on it. Do not rebuild it by hand, and do not change what it says while opening it.', '',
+      '1. Save this file in the project folder. Run the plugin\'s build script (the `pmf-map` skill says where it is) with: `import <path to ' + name + '>`',
       '   - If the script does not know `import`, or answers NEEDS_UPDATE, the installed plugin is older than this map. Say: "Your PMF Detective plugin needs an update before I can open this map." Give these commands, change nothing, and stop:',
       '     `/plugin marketplace update pmf-detective`',
       '     `/plugin install pmf-detective@pmf-detective`',
       '     They then start a new session and send you this file again.',
       '   - If it answers EXISTS, the folder already holds a different map. Ask the person once whether to replace it (the old one is kept in `pmf/history/`). If yes, run the same command with `--replace`.',
-      '3. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.',
-      '4. The script may print lines starting with CHECK. They point at cards that could be sharper. This is someone else\'s map: change none of them now. If there are any, add one line saying how many cards could be sharpened and offer to do it.', '',
+      '2. When the script has built the map, show the playground the way the `pmf-map` skill describes. Then say in two or three lines: the map is open, what is on it (how many ICPs, which is chosen, the next experiment to run), and that they can carry on from here.',
+      '3. The script may print lines starting with CHECK. They point at cards that could be sharper. Change none of them unasked. If there are any, add one line saying how many cards could be sharpened and offer to do it.', '',
+      '### You do not have the plugin (a regular chat)', '',
+      'You cannot show the visual map or save into a project here, and you do not need to. Work on the content in conversation.', '',
+      '- Do not stop. This file is meant to be used here too. Say once, in one or two lines, that you can work on the content of the map here, and that the PMF Detective plugin in Claude Code is the way to see the map and edit it visually. Then get on with what they asked.',
+      '- When they want to see the map: if a file named playground.html came with this one, tell them to open it in their browser. It is the map as a page, and it needs nothing installed. Say that it shows the map as it was when it was shared, so changes made in this chat appear only after the returned file is opened with the plugin. If they have no such file, they can ask whoever sent the map for `pmf/playground.html`.',
+      '- When they want the plugin: it is installed in Claude Code, not in this chat, and the commands are typed there: `/plugin marketplace add adidacta/pmf-detective`, then `/plugin install pmf-detective@pmf-detective`. Never tell them to type those commands into this chat. If they do not have Claude Code yet, say that installing it comes first, and offer to carry on here in the meantime.',
+      '- Discuss the map, answer questions about it, and take feedback. Speak plainly and be willing to disagree: say which assumption you trust least and why.',
+      '- When they ask you to update it, change the map in the Data section and give back this whole file, with every section as it is and only the Data block changed. Give it as a file with the same name if you can create files here; otherwise as text they can copy in full.',
+      '- Change only what they asked for. Leave their wording, scores and results alone everywhere else.',
+      '- Afterwards, say in three lines or fewer what you changed, and remind them once that opening the returned file in Claude Code shows it on the map.', '',
+      'Keeping the map readable by the plugin:', '',
+      '- The Data block must stay valid JSON, with the same field names. Do not remove fields, and do not change `id`, `schema`, `version` or `madeWith`.',
+      '- A new ICP or value proposition gets an `id` of its own: any short string not already used.',
+      '- A ruled-out idea stays on the map with `status` set to `ruledOut` and the reason in `scoreWhy`. Do not delete it.',
+      '- Inside a field, a list is one item per line, each starting with "- ". Do not put three backticks in any field.', '',
+      'The method, in short. Hold every edit to it:', '',
+      '- **An ICP has three layers.** `experience`: what they see happening that they call a problem, as they would describe it, with no diagnosis or solution in it. `feeling`: always "I feel [one named emotion]: [how they would say it]", for example "I feel anxious: I lie awake before payroll." `name`, `who`, `trigger`: who exactly, specific enough to find ten of them; the filters, one per line; and what just changed that makes them act now.',
+      '- **A value proposition (`message`) is one line from inside the customer\'s world:** their situation and the future they want. Nothing about the product, the company, a feature or how anything works. The product first appears in the `offer`.',
+      '- **An offer is three lines:** what they get, what it costs them, what they do next.',
+      '- **An experiment has a pass mark set before it runs:** three lines, Go, Iterate and Pivot, each with a number and what it is out of.',
+      '- **Scores.** `importance` and `evidence` run 1 to 5: how fatal if this is wrong, and how much is actually known. A guess is evidence 1. `impact`, `confidence` and `ease` run 1 to 10 and rate an experiment. Put the reason for a score in `scoreWhy`.',
+      '- **Never invent evidence.** A quote or a finding goes on the map only if the person gives it to you or you have read the source yourself.',
+      '- **Everything is an assumption until an experiment says otherwise.** Product assumptions (`product`) are written only after an experiment gets a verdict of `go`.', '',
       'PMF Detective, created by Adi Shmorak, The P/MF Detective: https://adidacta.com', '',
       '## Data', '', '```json', fence(clean), '```', ''].join('\n');
     return { name: name, text: text, type: 'text/markdown' };
@@ -404,7 +425,7 @@ var EXAMPLE = {
   function share() {
     var u = $('share'); u.hidden = !showShare; u.textContent = ''; if (!showShare) return;
     var go = el('button', { type: 'button', className: 'link', text: 'Download map' }); go.addEventListener('click', function () { shareMap(go); });
-    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'One file with the map and how to open it. Send it. They give it to Claude and carry on from here.' }), go]));
+    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'One file with the map and how to use it: in Claude Code with the plugin, or in any Claude chat. For someone without the plugin, send pmf/playground.html with it so they can see the map in a browser.' }), go]));
     u.appendChild(el('li', {}, [el('b', { text: 'Map as PDF' }), el('span', { text: 'A readable copy of every assumption, for someone who only needs to read it. Coming soon.' })]));
   }
   function when(t) { try { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }

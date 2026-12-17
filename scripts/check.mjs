@@ -66,6 +66,8 @@ for (const token of ['NEEDS_UPDATE', 'EXISTS', 'CHECK']) {
   ok(page.includes(token), 'Share: the instructions in the share file do not mention ' + token + '.');
   ok(mapSkill.includes(token), 'Share: skills/pmf-map/SKILL.md does not say what to do on ' + token + '.');
 }
+// the share file must serve a Claude without the plugin too, and carry the method in short
+for (const [needle, why] of [['You do not have the plugin (a regular chat)', 'the section for a regular chat'], ['give back this whole file', 'how a chat returns an updated copy'], ['Do not stop. This file is meant to be used here too', 'a regular chat works on the map instead of stopping'], ['if a file named playground.html came with this one', 'how someone without the plugin sees the map'], ['Never tell them to type those commands into this chat', 'plugin commands belong in Claude Code, not a chat'], ['must stay valid JSON', 'the rule that keeps a returned file readable'], ['I feel [one named emotion]', 'the feeling rule'], ["from inside the customer\\'s world", 'the their-world rule'], ['a pass mark set before it runs', 'the pass-mark rule'], ['Never invent evidence', 'the evidence rule']]) ok(page.includes(needle), 'Share: the share file lost ' + why + ' ("' + needle + '").');
 for (const needle of ['import <path to', '--replace', '/plugin marketplace add adidacta/pmf-detective', '/plugin marketplace update pmf-detective', 'a skill named `pmf-map`']) ok(page.includes(needle), 'Share: the instructions in the share file lost "' + needle + '".');
 ok(!/shareBoth|Download both|how-to-open\.md/.test(page) && !/setTimeout\(function \(\) \{ try \{ saveFile/.test(page), 'Share: one click must make one download. The page still has the two-file code.');
 ok(/function slug\(\) \{[^\n]*\[\^a-z0-9\]/.test(page), 'Share: the file name must be built from plain ASCII only, or a browser may save it as "download".');
@@ -109,6 +111,12 @@ try {
     const d = dir('md-' + label.replace(/\W+/g, '-')), r = run(d, 'import', f), got = r.code === 0 ? JSON.parse(readFileSync(join(d, 'pmf/map.json'), 'utf8')) : null;
     ok(got && got.idea === map.idea && got.icps[0].experience === map.icps[0].experience && got.icps[0].feeling === map.icps[0].feeling && got.icps[0].valueProps[0].message === map.icps[0].valueProps[0].message, 'Script: a share file (' + label + ') should open with its text intact. ' + r.out.trim().split('\n')[0]);
   }
+  // a copy edited in a regular chat and sent back: same map id, a new ICP with no id, a card that breaks a rule
+  const edited = JSON.parse(JSON.stringify(shared)); edited.icps.push({ name: 'Receptionists', experience: 'The phone rings all morning.', feeling: 'Stressed.', valueProps: [{ message: 'A quiet front desk by ten' }] });
+  const ef = join(tmp, 'edited-pmf-map.md'); writeFileSync(ef, wrap(edited, true));
+  const r5 = run(a, 'import', ef), after = r5.code === 0 ? JSON.parse(readFileSync(join(a, 'pmf/map.json'), 'utf8')) : null;
+  ok(after && after.icps.length === 3 && after.icps[2].id && after.icps[2].valueProps[0].id && after.version > built.version, 'Script: a copy edited in a chat (same map id, new cards without ids) should open over the current map without --replace and get ids. ' + r5.out.trim().split('\n')[0]);
+  ok(/CHECK: ICP 3 feeling/.test(r5.out) && existsSync(join(a, 'pmf/history/map-v' + built.version + '.json')), 'Script: a returned copy should be checked, and the version before it kept in history.');
   const old = join(tmp, 'old-pmf-map.json'); writeFileSync(old, JSON.stringify({ id: 'old1', idea: 'Old', icps: [{ name: 'Dentists', pain: 'Empty chairs cost me money', valueProps: [] }] }));
   const c = dir('old'), r4 = run(c, 'import', old), conv = JSON.parse(readFileSync(join(c, 'pmf/map.json'), 'utf8'));
   ok(r4.code === 0 && /Converted from map format 1/.test(r4.out) && conv.icps[0].experience === 'Empty chairs cost me money' && !('pain' in conv.icps[0]), 'Script: an old-format map should be converted (pain becomes experience).');

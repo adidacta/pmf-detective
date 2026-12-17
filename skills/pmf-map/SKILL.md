@@ -143,7 +143,9 @@ If the founder ran `/pmf-map` with nothing after it, build and show the current 
 
 ## Sharing a map, and opening a shared one
 
-**Sharing** happens on the page: **Share** > **Map and session** > **Download map** saves one file, `<name>-pmf-map.md`. It opens with instructions for the person and for their Claude, and ends with the map in a json block. The founder sends that one file. You do not need to do anything; if they ask how to share, point them there. For someone who only needs to read the map, they can send `pmf/playground.html`, which opens in any browser without Claude.
+**Sharing** happens on the page: **Share** > **Map and session** > **Download map** saves one file, `<name>-pmf-map.md`. It opens with instructions for the person and for their Claude, and ends with the map in a json block. The founder sends that one file.
+
+The same file also works without the plugin: attached to a regular Claude chat, it carries enough of the method for that Claude to discuss the map, take feedback and hand back an updated copy. A copy that comes back that way is opened like any other shared map. It has the same map id, so it replaces the current version without asking, and the version before it stays in `pmf/history/`. Expect `CHECK:` lines on it: a chat has only a summary of the rules. You do not need to do anything; if they ask how to share, point them there. For someone who only needs to read the map, they can send `pmf/playground.html`, which opens in any browser without Claude.
 
 **Opening.** When someone gives you a shared map (a `*-pmf-map.md` file, or a bare `*-pmf-map.json` from versions 4.2.0 to 4.2.2), open it with the script. The script reads the map out of the Markdown file itself; do not copy the json block out first. Never copy it into place by hand: the script is what checks the version.
 

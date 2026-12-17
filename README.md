@@ -69,6 +69,8 @@ Ideas you rule out stay on the map as dead ends, with the reason. Clearing or re
 
 On the map, **Share** > **Map and session** > **Download map** saves one file: how to open it, followed by the map. Send it. The other person attaches it in Claude Code and says "Open this PMF map"; Claude opens it with the plugin and they carry on from where you stopped.
 
+The same file can also be attached to a regular Claude chat, by text or voice, to talk the map through and get an updated copy back. There is no visual map there; open the returned file in Claude Code to see it.
+
 If their plugin is older than the map, Claude tells them to update before opening it, and changes nothing. If it is newer, the map is brought up to date automatically.
 
 For someone who only needs to read the map, send `pmf/playground.html`. It opens in any browser, with no Claude needed. A PDF export is planned.
