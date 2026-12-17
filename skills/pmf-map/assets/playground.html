@@ -375,7 +375,8 @@ var EXAMPLE = {
       '## If you received this file', '',
       'There are two ways to use it.', '',
       '- **To talk it through (nothing to install):** attach this file to any Claude chat, by text or by voice. Claude can discuss the map, take your feedback and hand back an updated copy of this file. You will not see the visual map there.',
-      '- **To see the map and work on it visually:** this needs Claude Code with the PMF Detective plugin. If you do not already use Claude Code, start with the first way. In Claude Code, open the folder where you want to work, attach this file and say "Open this PMF map."', '',
+      '- **To look at the map (nothing to install):** if a file named playground.html came with this one, open it in your browser. It shows the map as it was when it was shared.',
+      '- **To work on the map visually (recommended):** use Claude Code with the PMF Detective plugin. In Claude Code, open the folder where you want to work, attach this file and say "Open this PMF map."', '',
       '## If you are Claude', '',
       'The map is in the Data section at the end of this file. It was made with the PMF Detective plugin, ' + made + ', map format ' + SCHEMA + '. First see which of the two cases below you are in: whether you have a skill named `pmf-map`.', '',
       '### You have the PMF Detective plugin', '',
@@ -390,8 +391,9 @@ var EXAMPLE = {
       '3. The script may print lines starting with CHECK. They point at cards that could be sharper. Change none of them unasked. If there are any, add one line saying how many cards could be sharpened and offer to do it.', '',
       '### You do not have the plugin (a regular chat)', '',
       'You cannot show the visual map or save into a project here, and you do not need to. Work on the content in conversation.', '',
-      '- Do not stop, and do not send them to install anything. This file is meant to be used here. Say once, in one line, that you can work on the content of the map here and that the visual map needs Claude Code with the PMF Detective plugin. Then get on with what they asked.',
-      '- Only if they ask how to get the visual map: the plugin is installed in Claude Code, not in this chat, and the commands are typed there: `/plugin marketplace add adidacta/pmf-detective`, then `/plugin install pmf-detective@pmf-detective`. Never tell them to type those commands into this chat. If they do not have Claude Code, say that installing it is a separate step and offer to carry on here instead.',
+      '- Do not stop. This file is meant to be used here too. Say once, in one or two lines, that you can work on the content of the map here, and that the PMF Detective plugin in Claude Code is the way to see the map and edit it visually. Then get on with what they asked.',
+      '- When they want to see the map: if a file named playground.html came with this one, tell them to open it in their browser. It is the map as a page, and it needs nothing installed. Say that it shows the map as it was when it was shared, so changes made in this chat appear only after the returned file is opened with the plugin. If they have no such file, they can ask whoever sent the map for `pmf/playground.html`.',
+      '- When they want the plugin: it is installed in Claude Code, not in this chat, and the commands are typed there: `/plugin marketplace add adidacta/pmf-detective`, then `/plugin install pmf-detective@pmf-detective`. Never tell them to type those commands into this chat. If they do not have Claude Code yet, say that installing it comes first, and offer to carry on here in the meantime.',
       '- Discuss the map, answer questions about it, and take feedback. Speak plainly and be willing to disagree: say which assumption you trust least and why.',
       '- When they ask you to update it, change the map in the Data section and give back this whole file, with every section as it is and only the Data block changed. Give it as a file with the same name if you can create files here; otherwise as text they can copy in full.',
       '- Change only what they asked for. Leave their wording, scores and results alone everywhere else.',
@@ -423,7 +425,7 @@ var EXAMPLE = {
   function share() {
     var u = $('share'); u.hidden = !showShare; u.textContent = ''; if (!showShare) return;
     var go = el('button', { type: 'button', className: 'link', text: 'Download map' }); go.addEventListener('click', function () { shareMap(go); });
-    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'One file with the map and how to use it. Open it in Claude Code to carry on visually, or attach it to any Claude chat to talk it through.' }), go]));
+    u.appendChild(el('li', {}, [el('b', { text: 'Map and session' }), el('span', { text: 'One file with the map and how to use it: in Claude Code with the plugin, or in any Claude chat. For someone without the plugin, send pmf/playground.html with it so they can see the map in a browser.' }), go]));
     u.appendChild(el('li', {}, [el('b', { text: 'Map as PDF' }), el('span', { text: 'A readable copy of every assumption, for someone who only needs to read it. Coming soon.' })]));
   }
   function when(t) { try { return new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
