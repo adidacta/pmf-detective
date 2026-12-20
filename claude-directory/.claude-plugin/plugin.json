@@ -9,6 +9,10 @@
   "homepage": "https://adidacta.com/tools/pmf-detective",
   "repository": "https://github.com/adidacta/pmf-detective",
   "license": "MIT",
+  "privacyPolicyUrl": "https://adidacta.com/privacy",
+  "documentationUrl": "https://adidacta.com/tools/pmf-detective",
+  "supportUrl": "https://github.com/adidacta/pmf-detective/issues",
+  "termsOfServiceUrl": "https://github.com/adidacta/pmf-detective/blob/main/LICENSE",
   "keywords": [
     "startup",
     "pmf",
