@@ -1,0 +1,22 @@
+{
+  "name": "pmf-detective",
+  "description": "Map your market assumptions and test the riskiest first: who it is for, why they would care, the offer, and the experiment. This directory edition keeps the map in pmf/map.json and summarizes it in Markdown.",
+  "version": "4.2.4",
+  "author": {
+    "name": "Adi Shmorak",
+    "email": "adi@adidacta.com"
+  },
+  "homepage": "https://adidacta.com/tools/pmf-detective",
+  "repository": "https://github.com/adidacta/pmf-detective",
+  "license": "MIT",
+  "keywords": [
+    "startup",
+    "pmf",
+    "product-market-fit",
+    "icp",
+    "value-proposition",
+    "market-assumptions",
+    "validation",
+    "experiments"
+  ]
+}
