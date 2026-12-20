@@ -139,6 +139,3 @@ Questions, suggestions or feedback: **adi@adidacta.com**
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## profile website
-https://adidacta.com/tools/pmf-detective.
