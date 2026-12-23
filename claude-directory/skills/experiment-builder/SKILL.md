@@ -19,6 +19,33 @@ It needs a value proposition with a message. Without one, go to `value-prop-buil
 
 ## The offer
 
+An offer is a small, real piece of what the value proposition promises. Work backwards from the promise before writing it, and choose the format last:
+
+1. **Promise and kind.** What will be different for this person? Say it as a change from where they are to where they want to be. Then decide whether this promise is mostly **practical** (fixing, sorting, building, or automating something) or **personal** (changing how they think, decide, or act).
+2. **Trust and urgency (what you can ask).** Check how much trust already exists on the channel and how urgent the problem is right now. Low trust (cold outreach, strangers, public groups) caps the ask at something small like an email or a couple of minutes. Low trust keeps the ask small even when urgency is high — use urgency to sharpen the quick win, not to push a big ask on strangers. High trust (warm intros, existing audience, referrals) paired with real urgency lets you ask for a call, access, or payment.
+3. **Real obstacle.** What is stopping them from getting there already? Consider three different kinds of obstacle, each specific to this ICP:
+   - **Know-how:** they don't know what to do or how.
+   - **Situation:** something around them gets in the way, such as time, money, other people or tools.
+   - **The person:** something in them keeps them stuck, such as a habit, a fear or a belief. Name the habit, fear or belief itself, not the task it affects.
+
+   Treat these three kinds as lenses to check, not a quota to force a personal obstacle onto a practical tool. When talking with a founder, ask what the customer has already tried and why it did not work; in fast-draft mode, label your guesses.
+4. **Step one (small gap closed, bigger gap opened).** For each obstacle you propose, design a small, real piece the founder can hand them now that moves that exact obstacle:
+   - **Match the obstacle and the product.** The offer must act on the exact thing the obstacle names and fit what the founder's product or service actually solves. For a practical tool, step one usually fixes or diagnoses one real piece of the mess. For a personal obstacle (a habit, fear, or belief), they should leave seeing what needs to change in themselves — not with a generic task list, calendar, or weekly plan.
+   - **Close a small gap, open a bigger one.** Give them step one, not the whole fix. It should close a small, immediate gap and make the bigger, harder job ahead clearly visible — so the customer sees why they will want the founder's product or guidance for the rest of the road.
+5. **Their input and format (proportional effort).** Decide what only this person knows or has that makes the result theirs, and only then pick the format (a webinar, guide, call, tool, or audit is a format, not an offer). Keep the ask and the effort in proportion:
+   - **Customer's return:** what they get must justify what you ask of them (a call or payment needs a concrete, tailored return; an email only needs a quick win).
+   - **Founder's effort:** never spend heavy manual time on a low-commitment ask. If they only give an email or two minutes, the offer must be build-once or automated (a self-serve tool, automated output, short diagnostic, template, or video) — it can still deliver high value if it takes the founder almost no per-person effort. Save live calls and hand-done work for asks where the customer also puts real skin in the game (meaningful time, prep, or money).
+
+This gives up to three offers, one per relevant obstacle. Check each, and rewrite any that fails:
+
+- **Swap test:** would it work just as well for a different ICP or promise? Then it is too generic.
+- **In-their-hands test:** do they finish with something about their own situation, not general advice?
+- **Small-gap / bigger-gap test:** does it close a small gap on its own while making the bigger gap (which the product or service solves) obvious?
+- **Obstacle-match test:** does it directly address the named obstacle without falling back to a generic task list or forcing coaching onto a practical tool?
+- **Effort-balance test:** does the customer's return justify their ask, and does the customer's commitment justify the founder's manual time?
+
+Show the candidate offers side by side with the obstacle each one targets so the founder can pick which obstacle is real. In an interview, ask the founder to choose before putting one on the map. In fast-draft mode (no questions), put the one that best fits what the founder's product or service actually solves on the map, and show the others in your reply. If the test is a conversation to learn whether the pain is real, skip steps 2–5: invite them to talk about how they handle this today. Say plainly what you want to hear about and how long it takes. Do not offer a fix, and do not open with a disclaimer about what you are not offering.
+
 A message says why they should care. An offer asks them to do something about it. Write it as three short lines (see the writing rules in `pmf-map`), covering:
 
 1. **What they get**, concretely.

@@ -59,6 +59,18 @@ for (const [needle, why] of [
   ['against the ICP frame', 'the "check this ICP" request'],
 ]) ok(page.includes(needle), 'Prompt maker: missing ' + why + ' ("' + needle + '...").');
 ok(read('skills/icp-builder/SKILL.md').includes('I feel') && read('skills/value-prop-builder/SKILL.md').includes('Their-world test'), 'Skills: icp-builder must carry the "I feel" shape and value-prop-builder the their-world test, since the prompt maker promises both.');
+for (const skill of ['skills/experiment-builder/SKILL.md', 'claude-directory/skills/experiment-builder/SKILL.md']) {
+  const text = read(skill);
+  for (const [needle, why] of [
+    ['Promise and kind', 'the promise-first offer step'],
+    ['Low trust keeps the ask small even when urgency is high', 'the trust ceiling on the ask'],
+    ['Know-how', 'the three obstacle lenses'],
+    ['Close a small gap, open a bigger one', 'the step-one gap rule'],
+    ['Effort-balance test', 'the five offer checks'],
+    ['invite them to talk about how they handle this today', 'the discovery-interview rule'],
+  ]) ok(text.includes(needle), 'Skills: ' + skill + ' lost ' + why + ' ("' + needle + '").');
+}
+ok(page.includes('Build it from the promise, what trust and urgency allow you to ask, the real obstacle, and a first step that closes a small gap.'), 'Prompt maker: missing the promise-first offer construction rule.');
 
 // ---- 4. share: the instructions in the share file, the skill and the script use the same words
 for (const token of ['NEEDS_UPDATE', 'EXISTS', 'CHECK']) {
@@ -67,7 +79,7 @@ for (const token of ['NEEDS_UPDATE', 'EXISTS', 'CHECK']) {
   ok(mapSkill.includes(token), 'Share: skills/pmf-map/SKILL.md does not say what to do on ' + token + '.');
 }
 // the share file must serve a Claude without the plugin too, and carry the method in short
-for (const [needle, why] of [['You do not have the plugin (a regular chat)', 'the section for a regular chat'], ['give back this whole file', 'how a chat returns an updated copy'], ['Do not stop. This file is meant to be used here too', 'a regular chat works on the map instead of stopping'], ['if a file named playground.html came with this one', 'how someone without the plugin sees the map'], ['Never tell them to type those commands into this chat', 'plugin commands belong in Claude Code, not a chat'], ['must stay valid JSON', 'the rule that keeps a returned file readable'], ['I feel [one named emotion]', 'the feeling rule'], ["from inside the customer\\'s world", 'the their-world rule'], ['a pass mark set before it runs', 'the pass-mark rule'], ['Never invent evidence', 'the evidence rule']]) ok(page.includes(needle), 'Share: the share file lost ' + why + ' ("' + needle + '").');
+for (const [needle, why] of [['You do not have the plugin (a regular chat)', 'the section for a regular chat'], ['give back this whole file', 'how a chat returns an updated copy'], ['Do not stop. This file is meant to be used here too', 'a regular chat works on the map instead of stopping'], ['if a file named playground.html came with this one', 'how someone without the plugin sees the map'], ['Never tell them to type those commands into this chat', 'plugin commands belong in Claude Code, not a chat'], ['must stay valid JSON', 'the rule that keeps a returned file readable'], ['I feel [one named emotion]', 'the feeling rule'], ["from inside the customer\\'s world", 'the their-world rule'], ['a pass mark set before it runs', 'the pass-mark rule'], ['Low trust keeps the ask small even when urgency is high', 'the offer trust-ceiling rule'], ['Never invent evidence', 'the evidence rule']]) ok(page.includes(needle), 'Share: the share file lost ' + why + ' ("' + needle + '").');
 for (const needle of ['import <path to', '--replace', '/plugin marketplace add adidacta/pmf-detective', '/plugin marketplace update pmf-detective', 'a skill named `pmf-map`']) ok(page.includes(needle), 'Share: the instructions in the share file lost "' + needle + '".');
 ok(!/shareBoth|Download both|how-to-open\.md/.test(page) && !/setTimeout\(function \(\) \{ try \{ saveFile/.test(page), 'Share: one click must make one download. The page still has the two-file code.');
 ok(/function slug\(\) \{[^\n]*\[\^a-z0-9\]/.test(page), 'Share: the file name must be built from plain ASCII only, or a browser may save it as "download".');
